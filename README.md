@@ -2,7 +2,7 @@
 
 A Claude skill that turns what I'm working on into LinkedIn posts. Each day it suggests one post about recent work, shows it to me, and publishes it only if I say yes to that exact text.
 
-**Status: early.** This repo has a skeleton skill. It can't read projects or publish anything yet.
+**Status: early.** The skill can draft a post from what I tell it, using researched writing rules. It can't read projects or publish anything yet.
 
 ## How it should work
 
@@ -18,6 +18,13 @@ A Claude skill that turns what I'm working on into LinkedIn posts. Each day it s
 - A project is private unless it is explicitly marked public.
 - Private projects are filtered out before drafting, and the finished draft is checked again.
 - The project list, tokens and drafts stay outside this repo. Only [an example with invented names](config/projects.example.toml) is committed.
+
+## Documents
+
+- [What makes a post work, and what looks AI-written](docs/research-posts.md)
+- [Ways to publish to LinkedIn, and the rules on automation](docs/research-publishing.md)
+- [Design proposal](docs/design.md), not approved yet
+- [Writing rules the skill follows](skills/build-in-public/references/writing-rules.md)
 
 ## Layout
 

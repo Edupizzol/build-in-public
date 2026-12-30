@@ -10,8 +10,8 @@ Early version: it can draft from what the user tells you. Reading projects autom
 ## Draft a post
 
 1. Find out what happened: what the user did, what went wrong or surprised them, and what they have to show (screenshot, clip, number, link). Ask if it is missing. Do not invent events, numbers, feelings or quotes, because the post goes out under a real person's name.
-2. Check that the project may be mentioned. Read `~/.config/build-in-public/projects.toml` if it exists. A project that is not marked `public` there is private: ask before drafting about it, and do not describe it in a disguised way.
-3. Write one post about one thing.
+2. Check that the project may be mentioned. Read `~/.config/build-in-public/projects.toml` if it exists. A project that is not marked `public` there is private: ask before drafting about it, and do not describe it in a disguised way. The same goes for private work you know about only from memory or another session.
+3. Read `references/writing-rules.md`, then write one post about one thing in the language the user asked for. If they haven't said, ask: Portuguese or English.
 4. Show the exact final text and ask for approval.
 
 ## Approval
