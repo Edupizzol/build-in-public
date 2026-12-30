@@ -2,7 +2,7 @@
 
 A Claude skill that turns what I'm working on into LinkedIn posts, in English and Portuguese.
 
-**Status: early.** I call it by hand, tell it what the post is about, and paste the result into LinkedIn. It doesn't find topics, run on a schedule or publish.
+**Status: working, with manual posting.** I tell it what the post is about, or ask for ideas, and paste the result into LinkedIn. Publishing through [Buffer](https://buffer.com) is built but hasn't been tested with a real account.
 
 ## Use it
 
@@ -18,18 +18,28 @@ Then, in a new Claude Code session in any folder:
 /build-in-public I fixed the bug that made my game's enemies walk through walls
 ```
 
-It asks which languages to use, with both as the main option, and whether the project may be mentioned. The name check needs Python 3.11 or later. Its tests run with `python3 -m unittest discover tests`.
+| Call | What it does |
+|---|---|
+| `/build-in-public <topic>` | Drafts a post about that |
+| `/build-in-public ideas` | Suggests topics from recent commits in public projects |
+| `/build-in-public daily` | What the daily task runs: one topic, or none if nothing is worth posting |
 
-## Where it's going
+It asks which languages to use, with both as the main option, and whether the project may be mentioned.
 
-This is the proposal, and most of it isn't built or approved yet:
+To list which projects may appear, copy [the example](config/projects.example.toml) to `~/.config/build-in-public/projects.toml` and edit it there.
 
-1. Look at recent activity in the projects marked public.
-2. Pick one topic that is worth a post. If there isn't one, say so and stop.
-3. Draft the post using the writing rules.
-4. Check the draft against the list of private names.
-5. Show the final text and wait for an answer.
-6. Publish after an explicit yes. Any edit needs a new yes.
+It needs Python 3.11 or later and Git. Run the tests with `python3 -m unittest discover tests`. If you work on this repo, turn on the check that keeps your project names out of commits:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+## How a post gets out
+
+1. Collect recent work from public projects, or take a topic from me.
+2. Draft it with the writing rules, asking for whatever is missing.
+3. Check it for private names and show the exact text.
+4. I paste it, or say yes and it goes through Buffer. A hook compares the call with the approved text and asks me again. Any edit needs a new yes.
 
 ## Privacy
 
@@ -41,7 +51,8 @@ This is the proposal, and most of it isn't built or approved yet:
 
 - [What makes a post work, and what looks AI-written](docs/research-posts.md)
 - [Ways to publish to LinkedIn, and the rules on automation](docs/research-publishing.md)
-- [Design proposal](docs/design.md), mostly pending
+- [Design](docs/design.md)
+- [Setting up the daily task](docs/daily-task.md)
 - [Writing rules the skill follows](skills/build-in-public/references/writing-rules.md)
 
 ## Layout
@@ -50,7 +61,7 @@ This is the proposal, and most of it isn't built or approved yet:
 |---|---|
 | `skills/build-in-public/` | The skill |
 | `config/` | Example configuration |
-| `tests/` | Tests for the name check, with invented projects |
+| `tests/` | Tests, with invented projects |
 | `docs/` | Research and design |
 
-LinkedIn comes first. Publishing is meant to sit behind a small platform layer so other networks can be added later.
+LinkedIn comes first. Other networks can be added through a small platform layer.

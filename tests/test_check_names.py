@@ -66,6 +66,16 @@ class CheckNames(unittest.TestCase):
         self.assertEqual(self.run_script("status", "Weather CLI").stdout.strip(), "unlisted")
         self.assertIn("no names were checked", self.run_script("check", "-", text="x").stdout)
 
+    def test_unlisted_project_folder_warns(self):
+        roots = self.config.parent / "code"
+        for name in ("harbor-map", "Weather CLI"):
+            (roots / name).mkdir(parents=True)
+        self.config.write_text(f'project_roots = ["{roots}"]\n' + CONFIG)
+        result = self.run_script("check", "-", text="Harbor Map and Weather CLI")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("harbor-map is a project folder", result.stdout)
+        self.assertNotIn("Weather CLI is", result.stdout)
+
     def test_broken_config_is_an_error_not_a_pass(self):
         for bad in ["[[project", '[[project]]\nvisibility = "private"',
                     '[[project]]\nname = "X"\naliases = "Y"']:

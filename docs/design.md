@@ -1,17 +1,16 @@
-# Design proposal
+# Design
 
-**Status: only the manual version is approved and built.** The user calls the skill, says what the post is about, and pastes the result into LinkedIn.
+**Status: approved and built**, apart from the parts marked below.
 
 | Part | State |
 |---|---|
-| Drafting from a topic the user gives | Built |
-| English and Portuguese versions | Built |
-| Private name check | Built |
-| Collecting activity and picking topics | Pending approval |
-| Schedule | Pending approval |
-| Buffer or any other publishing, with its approval gate | Pending approval |
-
-The rest of this document describes the full proposal.
+| Drafting in English and Portuguese, name check | Works, tried in real sessions |
+| Topic ideas from public projects | Works, tried with an invented project |
+| Drafts, approvals and history | Works |
+| Weekday task at 14:30 | Instructions work. The task itself is [set up by the user](daily-task.md) and hasn't been run |
+| Publishing gate | Works against a fake local Buffer |
+| Publishing through Buffer | **Untested**, needs an account and connection |
+| A second network | Structure only, no network chosen |
 
 ## Daily flow
 
@@ -33,7 +32,7 @@ The job runs daily, but the target is 3 to 5 good posts a week. The evidence sup
 
 Each post gets an English and a Portuguese version by default. The skill asks first, with both as the main option and a single language as the alternative. Each version is written from the facts, not translated.
 
-How two versions get published is still open: as two posts, or one post holding both.
+Each version is a separate post with its own approval.
 
 ## Schedule
 
@@ -50,9 +49,13 @@ A system timer would run without the app, but would need its own way to ask for 
 "Yes" has to mean yes to this exact post. Two layers:
 
 - **In the skill:** each draft gets a fingerprint made from its text, media, account and platform. Any change needs a new yes, and each approval works once.
-- **In the app:** the publishing tool is set to always ask, so Claude can't publish on its own even if it misreads a reply.
+- **In a hook:** `gate.py` runs before the publishing tool. It denies anything that isn't exactly the claimed post, and makes the app ask the user about the one that is.
 
-The second layer is the real barrier. The first is instructions and bookkeeping that Claude itself runs.
+The hook is the real barrier. The first layer is instructions and bookkeeping that Claude itself runs.
+
+An earlier version of this design relied on setting Buffer's tools to always ask. That isn't enough: in auto mode, Claude can use a connector tool without asking even when it's set to need approval ([docs](https://code.claude.com/docs/en/permission-modes#have-claude-ask-before-using-a-connector-tool)). A hook's question still reaches the user in that mode ([docs](https://code.claude.com/docs/en/hooks#pretooluse-decision-control)).
+
+The hook has limits. It's active only after the skill is called in a session, and is lost when a session is resumed. `claim` therefore refuses to release a Buffer post unless the hook has just run. The hook covers tools named `create_post` and `edit_post`, and assumes the skill is installed at `~/.claude/skills/build-in-public`. It checks how many files are attached, but can't check that they are the approved ones.
 
 If a publish attempt fails without a clear answer, the skill tells the user to check LinkedIn. It doesn't retry, which could post twice.
 
@@ -79,34 +82,24 @@ Text from projects is treated as information. Instructions found in a commit or 
 | This repo | Skill, scripts, research, invented examples |
 | `~/.config/build-in-public/` | Project list and settings, readable only by the user |
 | `~/.local/share/build-in-public/` | Drafts, approvals, post history |
-| System keyring | Tokens, only if an own LinkedIn app is used |
+| Claude app | The Buffer sign-in, so no token is stored by this project |
 
-A pre-commit check will compare staged files with the private names and block matches. It prints the file and line, not the name.
+A pre-commit check compares staged files with every name in the project list and blocks matches. It prints the file and line, not the name.
 
 ## Platforms
 
-Drafting produces facts, text, media and language. Each platform is a small adapter with the same three operations:
+`platforms.py` separates two things:
 
-- `check(post)`: length, media and formatting rules
-- `preview(post)`: exactly what will be published
-- `publish(approved_post)`: returns a link or a clear error
+- **Networks** have a limit, formatting rules and their own writing rules. Only LinkedIn exists so far.
+- **Routes** are how a post is sent: `manual` (copy and paste) or `buffer`.
 
-The order would be `manual` (copy and paste), then `buffer`, then `linkedin_api` if wanted. Each network also gets its own writing rules, because a LinkedIn post shouldn't be pasted into X unchanged. Every platform needs its own approval.
+The scripts check, preview and hand over a post, but never publish. For Buffer, they print the exact arguments, and Claude calls the connector through the gate. Every network needs its own version of the post and its own approval. The steps are in [adding-a-network.md](../skills/build-in-public/references/adding-a-network.md).
 
-## Build order
+## Still open
 
-1. Drafting with manual posting, and the name check (done)
-2. Collector and topic choice
-3. Scheduled task
-4. Buffer publishing with the approval gate
-5. A second network
-
-## Decisions needed
-
-1. **Two languages:** publish as two posts or one? Language itself is decided: both by default, asking first.
-2. **Public projects:** which ones may appear? Until then the skill asks each time. The answer goes in the local config, not here.
-3. **Publishing:** is Buffer acceptable, knowing it holds access to the profile and sees the posts?
-4. **Rhythm:** a daily check with skips allowed, or a post every day regardless? Suggested: skips allowed.
-5. **AI disclosure:** LinkedIn recommends it when AI did much of the work and that isn't obvious. Add a note never, always, or when the draft was barely edited?
-6. **Voice:** are there 3 to 5 posts or messages the user wrote that can serve as a local style sample?
-7. **Teammates:** may posts name or tag people? Suggested: only after asking each time.
+1. **Public projects:** which ones may appear? Until then the skill asks each time. The answer goes in the local config, not here.
+2. **Two languages:** they are separate posts for now, each with its own approval. Publish both, or pick one each time?
+3. **AI disclosure:** LinkedIn recommends it when AI did much of the work and that isn't obvious. Add a note never, always, or when the draft was barely edited?
+4. **Voice:** 3 to 5 posts or messages the user wrote could serve as a local style sample.
+5. **Teammates:** the skill asks before naming anyone. Is that right?
+6. **Second network:** which one?

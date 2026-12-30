@@ -18,6 +18,10 @@ from pathlib import Path
 DEFAULT_CONFIG = Path.home() / ".config/build-in-public/projects.toml"
 
 
+def config_path():
+    return Path(os.environ.get("BUILD_IN_PUBLIC_CONFIG") or DEFAULT_CONFIG).expanduser()
+
+
 def simplify(text):
     """Lowercase and drop accents, keeping spaces and punctuation."""
     parts = unicodedata.normalize("NFKD", text)
@@ -43,6 +47,16 @@ def load(path):
         if not names(project):
             raise ValueError(f"project {number}: needs a name or a path")
     return projects
+
+
+def unlisted_folders(path, projects):
+    """Folders inside project_roots that the list doesn't cover."""
+    with path.open("rb") as f:
+        roots = tomllib.load(f).get("project_roots", [])
+    known = {key(n) for p in projects for n in names(p)}
+    folders = {d.name for root in roots if (r := Path(root).expanduser()).is_dir()
+               for d in r.iterdir() if d.is_dir() and not d.name.startswith(".")}
+    return sorted(f for f in folders if key(f) and key(f) not in known)
 
 
 def names(project):
@@ -90,7 +104,7 @@ def main(args):
     if len(args) != 2 or args[0] not in ("status", "check"):
         print(__doc__, file=sys.stderr)
         return 2
-    path = Path(os.environ.get("BUILD_IN_PUBLIC_CONFIG") or DEFAULT_CONFIG).expanduser()
+    path = config_path()
     try:
         projects = load(path)
         if args[0] == "status":
@@ -106,6 +120,9 @@ def main(args):
     problems = check(projects, text)
     for line, term, reason in problems:
         print(f"line {line}: {term} ({reason})")
+    for folder in unlisted_folders(path, projects):
+        for line in find(folder, text):
+            print(f"warning, line {line}: {folder} is a project folder that isn't listed")
     if not problems:
         print("no private names found")
     return 1 if problems else 0

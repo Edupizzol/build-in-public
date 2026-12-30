@@ -3,6 +3,10 @@
 #
 # A project that is missing from this file, or has no visibility, is private.
 
+# Optional: folders that hold your projects. A draft that mentions a folder in
+# here that isn't listed below gets a warning.
+project_roots = ["~/code"]
+
 [[project]]
 path = "~/code/example-weather-cli"
 visibility = "public"

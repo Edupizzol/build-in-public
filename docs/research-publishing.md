@@ -53,7 +53,7 @@ LinkedIn's [User Agreement](https://www.linkedin.com/legal/user-agreement) and [
 1. Create a Buffer account and read its terms.
 2. Connect the personal LinkedIn profile on Buffer's site.
 3. Add the Buffer connector in Claude and sign in.
-4. Set its publishing tools to always ask for permission.
+4. Set its publishing tools to always ask for permission. In auto mode this setting may not be applied, so the skill has its own gate too (see [design.md](design.md)).
 
 **For an own app, if chosen later**
 
@@ -67,6 +67,6 @@ LinkedIn's [User Agreement](https://www.linkedin.com/legal/user-agreement) and [
 
 ## Not verified
 
-- Whether the Buffer connector works inside a scheduled Claude task, and whether images on disk can be sent through it.
+- Whether the Buffer connector works inside a scheduled Claude task. Buffer documents [uploading files from the computer](https://developers.buffer.com/guides/integrations/claude) through Claude Code, but this wasn't tried.
 - Whether the developer portal accepts a local redirect address for this kind of app. LinkedIn's local-app login is something its staff must enable.
 - Whether posting through a tool affects reach. No reliable data found.
