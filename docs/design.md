@@ -8,6 +8,9 @@
 | Topic ideas from public projects | Works, tried with an invented project |
 | Drafts, approvals and history | Works |
 | Check against earlier posts | Works with invented posts. **Not tried** with a real LinkedIn export or a real Buffer import |
+| Reading a public project before asking | Works, tried with an invented project |
+| Screenshots and clips of web projects | Work, tried with an invented app |
+| Sending files to Buffer | Built from its docs. **Untested** with a real account |
 | Weekday task at 14:30 | Instructions work. The task itself is [set up by the user](daily-task.md) and hasn't been run |
 | Publishing gate | Works against a fake local Buffer |
 | Publishing through Buffer | **Untested**, needs an account and connection |
@@ -16,15 +19,15 @@
 ## Daily flow
 
 ```
-scheduled task → collect (public projects only) → pick one topic → compare with earlier posts → ask 1–2 questions if needed
-→ draft → privacy check → show exact text → explicit yes → publish → log
+scheduled task → collect (public projects only) → pick one topic → compare with earlier posts → read the project → ask what's missing
+→ draft → capture images → privacy check → show exact text and files → explicit yes → publish → log
 ```
 
 1. **Collect.** A script lists recent commits, tags and changed docs from public projects. It never opens a private one.
 2. **Pick.** Choose one topic, skipping recent ones. If nothing meets the bar in the writing rules, say "no post today" and stop.
 3. **Compare.** Look for earlier posts on it, as described below.
-4. **Ask.** One or two questions when the project shows what changed but not why it mattered.
-5. **Draft and check.** Apply the writing rules, then run the privacy check on the final text.
+4. **Read and ask.** Read the project's docs, central code and history, then ask one to three questions about what they can't say.
+5. **Draft, capture and check.** Apply the writing rules, take real screenshots or a clip, then check the final text and files.
 6. **Approve.** Show the full text, media, account and platform.
 7. **Publish and log.** Post it, save the link and topic locally, and confirm.
 
@@ -59,6 +62,16 @@ The export's column names come from third-party descriptions, so the script look
 
 `history.py voice` prints up to five recent posts the user wrote without the skill, and the draft follows their style. Posts drafted by the skill are left out, so it doesn't imitate itself. `voice_sample = false` in the project list turns this off.
 
+## Images and clips
+
+`capture.mjs` drives a Chromium already on the computer, with an empty profile and no window. The user's tabs, sign-ins and notifications therefore can't appear. It uses only Node's standard library, so nothing is installed. It refuses to start with under 600 MB of free memory, stops after two minutes, and stops only the browser it started. A clip is recorded frame by frame and encoded after the browser closes, to keep memory low.
+
+`media.py` checks the format and size, then looks for private names, keys and personal details in the page text and in the picture itself. Names and keys block the file. Other details are notes for the user. It can miss things, so Claude looks at each file too, and the user sees them before approving.
+
+Only web pages can be captured this way. For anything else, the skill uses the project's own export or asks for an image. Recording the desktop was rejected because other windows would be in it.
+
+Saving a post copies its files into the local data folder. The copy is what gets approved, shown and sent, so editing the original later changes nothing.
+
 ## Schedule
 
 A scheduled task in the Claude desktop app, on weekdays around 14:30. That leaves time to answer and post in the late afternoon.
@@ -73,14 +86,16 @@ A system timer would run without the app, but would need its own way to ask for 
 
 "Yes" has to mean yes to this exact post. Two layers:
 
-- **In the skill:** each draft gets a fingerprint made from its text, media, account and platform. Any change needs a new yes, and each approval works once.
+- **In the skill:** each draft gets a fingerprint made from its text, the content of its files, account and platform. Any change needs a new yes, and each approval works once.
 - **In a hook:** `gate.py` runs before the publishing tool. It denies anything that isn't exactly the claimed post, and makes the app ask the user about the one that is.
 
 The hook is the real barrier. The first layer is instructions and bookkeeping that Claude itself runs.
 
 An earlier version of this design relied on setting Buffer's tools to always ask. That isn't enough: in auto mode, Claude can use a connector tool without asking even when it's set to need approval ([docs](https://code.claude.com/docs/en/permission-modes#have-claude-ask-before-using-a-connector-tool)). A hook's question still reaches the user in that mode ([docs](https://code.claude.com/docs/en/hooks#pretooluse-decision-control)).
 
-The hook has limits. It's active only after the skill is called in a session, and is lost when a session is resumed. `claim` therefore refuses to release a Buffer post unless the hook has just run. The hook covers tools named `create_post` and `edit_post`, and assumes the skill is installed at `~/.claude/skills/build-in-public`. It checks how many files are attached, but can't check that they are the approved ones.
+The hook has limits. It's active only after the skill is called in a session, and is lost when a session is resumed. `claim` therefore refuses to release a Buffer post unless the hook has just run. The hook covers tools named `create_post`, `edit_post`, `upload_asset` and `upload_client_file`, and assumes the skill is installed at `~/.claude/skills/build-in-public`.
+
+Files are uploaded only after approval. A script sends the approved copy to Buffer's upload address and records the ID it gets back, and the hook accepts only a post with those IDs.
 
 If a publish attempt fails without a clear answer, the skill tells the user to check LinkedIn. It doesn't retry, which could post twice.
 
@@ -92,11 +107,12 @@ A project is private unless `projects.toml` marks it `public`. Being public on G
 |---|---|
 | Collector | Reads only paths marked public |
 | Topic choice | Uses collector output and the user's answers, not Claude's memory or other sessions, which may mention private work |
+| Picture check | Finds private names and keys in screenshots and clips, with the limits described above |
 | Name check | A script blocks a draft containing a private project's name or alias, ignoring case, accents and separators |
 | Unlisted folders | Folder names in the project roots that aren't in the config trigger a warning, since common words would cause false alarms |
 | Final read | The user sees the exact text and media |
 
-**What this can't catch:** a description that identifies a project without naming it, or a detail inside a screenshot. The final read is the only protection there. Public projects can also hold private details, such as a client's name in a commit, so each has a `never_mention` list.
+**What this can't catch:** a description that identifies a project without naming it, or a detail in a picture that the script can't read. The final look is the only protection there. Public projects can also hold private details, such as a client's name in a commit, so each has a `never_mention` list.
 
 Text from projects is treated as information. Instructions found in a commit or README are ignored.
 
@@ -106,7 +122,7 @@ Text from projects is treated as information. Instructions found in a commit or 
 |---|---|
 | This repo | Skill, scripts, research, invented examples |
 | `~/.config/build-in-public/` | Project list and settings, readable only by the user |
-| `~/.local/share/build-in-public/` | Drafts, approvals, post history, imported posts |
+| `~/.local/share/build-in-public/` | Drafts, approvals, post history, imported posts, approved images and clips |
 | Claude app | The Buffer sign-in, so no token is stored by this project |
 
 A pre-commit check compares staged files with every name in the project list and blocks matches. It prints the file and line, not the name.

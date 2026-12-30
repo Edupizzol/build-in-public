@@ -6,6 +6,8 @@
   posts.py show ID              print the exact post and its fingerprint
   posts.py approve ID PRINT     record the user's yes to exactly that post
   posts.py claim ID             use the approval, once, right before sending
+  posts.py upload ID NUMBER --asset ASSET --url URL
+                                send one approved file to Buffer's upload address
   posts.py done ID [--link URL] it is published
   posts.py unsure ID            sending ended without a clear answer
   posts.py release ID           it was certainly not sent; needs a new yes
@@ -20,17 +22,23 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import secrets
+import shutil
 import sys
 import time
+import urllib.error
+import urllib.request
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import check_names
+import media
 import platforms
 
 DEFAULT_DATA = Path.home() / ".local/share/build-in-public"
 GATE_SECONDS = 60
+UPLOAD_ADDRESS = re.compile(r"https://uploads\.buffer\.com/[^\s@\\]+")
 
 
 class Refused(Exception):
@@ -114,14 +122,74 @@ def save(args):
         "network": args.network, "route": args.route, "account": args.account,
         "channel": args.channel, "language": args.language,
         "text": text.replace("\r\n", "\n").strip(),
-        "media": [{"path": str(Path(m).expanduser().resolve())} for m in args.media],
+        "media": [],
     }
-    fingerprint(post)
     if not verify(post):
         print("note: no project list yet, so no names were checked")
+    post["media"] = keep_media(post["id"], args.media)
     store(post)
     show(post)
     warn_if_covered(post)
+
+
+def media_folder(post_id):
+    return data_dir() / "media" / post_id
+
+
+def keep_media(post_id, files):
+    """Check the files and copy them, so the approved ones can't change later."""
+    files = [Path(f).expanduser().resolve() for f in files]
+    config = check_names.config_path()
+    projects = check_names.load(config)
+    problems = media.set_problems(files)
+    for f in files:
+        try:
+            blocking, notes = media.inspect(f, projects, config)
+        except OSError:
+            raise Refused(f"can't read media file {f}") from None
+        problems += [f"{f.name}: {p}" for p in blocking]
+        for note in notes:
+            print(f"look at {f.name}: {note}")
+    if problems:
+        raise Refused("; ".join(problems))
+    kept = []
+    for number, f in enumerate(files, 1):
+        folder = media_folder(post_id)
+        folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+        copy = folder / f"{number}-{f.name}"
+        shutil.copyfile(f, copy)
+        copy.chmod(0o600)
+        kept.append({"path": str(copy), "kind": media.kind(f)})
+    return kept
+
+
+def upload(post, args):
+    """Send an approved file. The claim has already used the user's yes."""
+    need(post, "publishing")
+    if post["route"] != "buffer" or post["approved"] != fingerprint(post):
+        raise Refused("this isn't the approved post")
+    if not 1 <= args.number <= len(post["media"]):
+        raise Refused("there is no file with that number")
+    if not UPLOAD_ADDRESS.fullmatch(args.url):
+        raise Refused("that isn't Buffer's upload address")
+    if not re.fullmatch(r"[0-9a-f]{24}", args.asset):
+        raise Refused("that isn't an asset ID")
+    item = post["media"][args.number - 1]
+    path = Path(item["path"])
+    with path.open("rb") as body:
+        request = urllib.request.Request(args.url, data=body, method="PUT", headers={
+            "Content-Length": str(path.stat().st_size), "Content-Type": "application/octet-stream"})
+        try:
+            with urllib.request.urlopen(request, timeout=300) as reply:
+                asset = json.load(reply)
+        except urllib.error.HTTPError as error:
+            raise Refused(f"Buffer didn't accept the file (HTTP {error.code})") from None
+    if asset.get("id") != args.asset or asset.get("status") == "failed":
+        raise Refused("Buffer's answer isn't about this file")
+    item["asset"] = args.asset
+    store(post)
+    print(f"uploaded {path.name}, status {asset.get('status', 'unknown')}")
+    print(json.dumps(platforms.handoff(post), ensure_ascii=False, indent=1))
 
 
 def warn_if_covered(post):
@@ -187,10 +255,13 @@ def finish(post, status, link=""):
         need(post, "publishing", "unsure", "approved")
         post.pop("approved", None)
         post.pop("asked", None)
+        for item in post["media"]:
+            item.pop("asset", None)
     elif status == "unsure":
         need(post, "publishing")
     else:
         need(post, "draft", "approved")
+        shutil.rmtree(media_folder(post["id"]), ignore_errors=True)
     post["status"] = status
     if status == "published":
         post.update(published=datetime.now().isoformat(timespec="seconds"), link=link)
@@ -227,6 +298,11 @@ def main(argv):
             c.add_argument("fingerprint")
         if name == "done":
             c.add_argument("--link", default="")
+    u = commands.add_parser("upload")
+    u.add_argument("id")
+    u.add_argument("number", type=int)
+    u.add_argument("--asset", required=True)
+    u.add_argument("--url", required=True)
     commands.add_parser("recent")
     commands.add_parser("today")
     args = parser.parse_args(argv)
@@ -247,6 +323,8 @@ def main(argv):
                     approve(post, args.fingerprint)
                 elif args.command == "claim":
                     claim(post)
+                elif args.command == "upload":
+                    upload(post, args)
                 else:
                     finish(post, {"done": "published", "unsure": "unsure",
                                   "release": "draft", "drop": "dropped"}[args.command],

@@ -65,6 +65,15 @@ LinkedIn's [User Agreement](https://www.linkedin.com/legal/user-agreement) and [
 6. Store the client secret locally. Never paste it in a chat or commit it.
 7. Log in again before each 60-day expiry.
 
+## Sending images and clips through Buffer
+
+From [Buffer's tool reference](https://developers.buffer.com/guides/integrations/mcp.md#asset-tools), checked on 2026-12-30. Not tried with a real account.
+
+- `upload_asset` takes a file's name and size and returns an ID and an upload address. The computer then sends the file there with one `PUT`, within 30 minutes and up to 100 MB. The post refers to the ID.
+- LinkedIn posts take up to 20 images of 10 MB, or one video from 3 seconds to 30 minutes, or one GIF ([Buffer's LinkedIn limits](https://support.buffer.com/articles/using-linkedin-with-buffer-K7tRkGD3mH)). MP4 files between 75 KB and 200 MB play automatically.
+- Buffer connections made before 9 December 2026 must be reconnected before they can upload.
+- Without Buffer, the user attaches the approved files by hand.
+
 ## Reading old posts
 
 Needed so the skill doesn't repeat a topic. Checked on 2026-12-30.

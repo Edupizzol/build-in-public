@@ -31,7 +31,7 @@ It asks which languages to use, with both as the main option, and whether the pr
 
 To list which projects may appear, copy [the example](config/projects.example.toml) to `~/.config/build-in-public/projects.toml` and edit it there.
 
-It needs Python 3.11 or later and Git. Run the tests with `python3 -m unittest discover tests`. If you work on this repo, turn on the check that keeps your project names out of commits:
+It needs Python 3.11 or later and Git. Screenshots also need Chromium or Chrome and Node 22 or later, clips need ffmpeg, and reading text inside pictures needs tesseract. Without them, it asks for an image instead. Run the tests with `python3 -m unittest discover tests`. If you work on this repo, turn on the check that keeps your project names out of commits:
 
 ```bash
 git config core.hooksPath .githooks
@@ -41,9 +41,11 @@ git config core.hooksPath .githooks
 
 1. Collect recent work from public projects, or take a topic from me.
 2. Compare it with earlier posts, and ask if the history is incomplete.
-3. Draft it with the writing rules, asking for whatever is missing.
-4. Check it for private names and show the exact text.
-5. I paste it, or say yes and it goes through Buffer. A hook compares the call with the approved text and asks me again. Any edit needs a new yes.
+3. Read the project, then ask only what the files can't say.
+4. Draft it with the writing rules. No emojis: a script refuses them.
+5. Run the project and take real screenshots, or a short clip, with sample data.
+6. Check the text and the pictures for private names, keys and personal details, then show me everything.
+7. I paste it, or say yes and it goes through Buffer. A hook compares the text and files with what I approved, and asks me again. Any change needs a new yes.
 
 ## Privacy
 

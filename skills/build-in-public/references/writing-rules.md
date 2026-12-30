@@ -27,7 +27,8 @@ Never invent an event, number, feeling, quote or lesson. Commits show what chang
 - End with a question only if the user wants the answers. Never "comment YES", "agree?" or "follow for more".
 - No hashtags by default. At most one or two if the user wants them, such as an event's official tag.
 - A link may go in the text. Avoid a link preview card as the only visual.
-- Suggest one real image or clip when there is one: a screenshot, a recording or a photo. No generated illustrations. *(judgement)*
+- Use a real image or clip when there is one: a screenshot, a recording or a photo. No generated illustrations. *(judgement)*
+- No emojis, anywhere, in any language. This is the user's rule, and `posts.py` refuses a post that has one.
 - Explain any term that someone outside the field wouldn't know, or drop it. *(judgement)*
 
 ## Avoid in any language
@@ -38,7 +39,6 @@ Never invent an event, number, feeling, quote or lesson. Commits show what chang
 - bullet lists for something that is really a story
 - several sentences in a row of similar length and shape
 - one-sentence paragraphs all the way down
-- emoji as bullets or decoration, especially rockets, check marks and warning signs
 - bold imitated with Unicode letters
 - openers that announce instead of telling: "I'm thrilled to share", "Here's what I learned"
 - inflated importance: a weekend project is a weekend project

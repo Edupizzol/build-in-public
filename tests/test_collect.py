@@ -60,6 +60,22 @@ class Collect(ScriptCase):
         self.config.write_text("[[project")
         self.assertEqual(self.script("collect.py").returncode, 2)
 
+    def test_one_project(self):
+        folder = self.repo("lantern")
+        self.commit(folder, "Mine")
+        self.commit(folder, "Theirs", author="Kim Example <kim@example.com>")
+        self.config.write_text(f'[[project]]\nname = "Paper Lantern"\npath = "{folder}"\nvisibility = "public"\n'
+                               '[[project]]\nname = "Tin Robot"\nvisibility = "public"\n'
+                               f'[[project]]\nname = "Quiet Harbor"\npath = "{self.root / "harbor"}"\n')
+        out = self.script("collect.py", "--project", "paper-lantern").stdout
+        self.assertIn(f"folder: {folder}", out)
+        self.assertIn("made 1 of 2 commits", out)
+        self.assertNotIn("Theirs", out)
+        for name in ("Quiet Harbor", "Unknown", "Tin Robot"):
+            result = self.script("collect.py", "--project", name)
+            self.assertEqual(result.returncode, 3)
+            self.assertNotIn("folder:", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

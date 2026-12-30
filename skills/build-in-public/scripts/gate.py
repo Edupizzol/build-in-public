@@ -7,6 +7,7 @@ with "|| exit 2", so a crash also blocks the call.
 """
 import json
 import sys
+from pathlib import Path
 
 import platforms
 import posts
@@ -26,7 +27,11 @@ def main():
         if "posts.py" in given.get("command", "") and " claim " in given["command"]:
             (posts.data_dir() / "gate-live").touch()
         return
-    if not tool.endswith("__create_post"):
+    if tool.endswith("__upload_client_file"):
+        return decide("deny", "The file it sends can't be checked. Use upload_asset with "
+                              "\"file\", then posts.py upload.")
+    uploading = tool.endswith("__upload_asset")
+    if not uploading and not tool.endswith("__create_post"):
         return decide("deny", "build-in-public only publishes new, approved posts. "
                               "The user can edit or delete posts in Buffer.")
     waiting = [p for p in posts.all_posts()
@@ -39,14 +44,21 @@ def main():
     if posts.expired(post) or post["approved"] != posts.fingerprint(post):
         return decide("deny", "The approval expired or the post changed. Ask again.")
     posts.verify(post)
-    expected = platforms.handoff(post)["arguments"]
-    assets = given.get("assets") or []
-    rest = {k: v for k, v in given.items() if k != "assets"}
-    if rest != expected:
-        wrong = sorted(k for k in rest.keys() | expected.keys() if rest.get(k) != expected.get(k))
+    handoff = platforms.handoff(post)
+    if uploading:
+        files = [{"name": f["name"], "size": f["size"]} for f in handoff.get("files", [])]
+        if given.keys() - {"organizationId", "file"} or given.get("file") not in files:
+            return decide("deny", "Only the files of the approved post can be uploaded.")
+        path = next(m["path"] for m in post["media"] if Path(m["path"]).name == given["file"]["name"])
+        return decide("ask", f"Send this file to Buffer, for the approved post?\n{path}")
+    if "arguments" not in handoff:
+        return decide("deny", "The approved files haven't been uploaded yet.")
+    expected = handoff["arguments"]
+    if not expected.get("assets") and given.get("assets") == []:
+        given = {k: v for k, v in given.items() if k != "assets"}
+    if given != expected:
+        wrong = sorted(k for k in given.keys() | expected.keys() if given.get(k) != expected.get(k))
         return decide("deny", f"Not the approved post. Different: {', '.join(wrong)}")
-    if len(assets) != len(post["media"]):
-        return decide("deny", "The number of attached files isn't the approved one.")
     post["asked"] = True
     posts.store(post)
     media = "".join(f"\nMedia: {m['path']}" for m in post["media"])

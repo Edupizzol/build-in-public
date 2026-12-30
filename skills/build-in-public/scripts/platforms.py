@@ -3,6 +3,7 @@
 To add a network: write its rules file, add it to NETWORKS, and add the routes
 that support it. Each network needs its own approval.
 """
+from pathlib import Path
 import re
 
 NETWORKS = {
@@ -13,6 +14,11 @@ ROUTES = {
     "manual": {"networks": ["linkedin"]},
     "buffer": {"networks": ["linkedin"]},
 }
+
+# Emojis, and symbols that are often shown as one. Plain arrows, (c) and (tm) are fine.
+EMOJI = re.compile("[\U0001F000-\U0001FAFF\U000E0020-\U000E007F\u2600-\u27BF\u2B00-\u2BFF"
+                   "\u231A\u231B\u2328\u23CF\u23E9-\u23FA\u24C2\u25AA\u25AB\u25B6\u25C0\u25FB-\u25FE"
+                   "\u203C\u2049\u3030\u303D\u3297\u3299\uFE0F\u20E3]")
 
 MARKDOWN = [
     (r"\*\*[^*\n]+\*\*|__[^_\n]+__", "bold marks"),
@@ -32,6 +38,9 @@ def check(post):
     problems = []
     if not post["text"].strip():
         problems.append("the text is empty")
+    if found := EMOJI.search(post["text"]):
+        line = post["text"].count("\n", 0, found.start()) + 1
+        problems.append(f"line {line} has an emoji, and posts never use them")
     # LinkedIn doesn't say how it counts, so use the stricter count, where an
     # emoji is two.
     length = len(post["text"].encode("utf-16-le")) // 2
@@ -54,10 +63,17 @@ def preview(post):
 def handoff(post):
     """What to do with an approved post. Scripts here never publish."""
     if post["route"] == "manual":
-        return {"action": "the user pastes this text", "text": post["text"]}
-    return {
-        "action": "call Buffer's create_post with exactly these arguments",
-        "arguments": {"channelId": post["channel"], "schedulingType": "automatic",
-                      "mode": "shareNow", "text": post["text"]},
-        "attach": [m["path"] for m in post["media"]],
-    }
+        return {"action": "the user pastes this text and attaches the files",
+                "text": post["text"], "files": [m["path"] for m in post["media"]]}
+    missing = [{"number": n, "name": Path(m["path"]).name, "size": Path(m["path"]).stat().st_size}
+               for n, m in enumerate(post["media"], 1) if not m.get("asset")]
+    if missing:
+        return {"action": "upload these files first, as references/publishing.md says",
+                "files": missing}
+    arguments = {"channelId": post["channel"], "schedulingType": "automatic",
+                 "mode": "shareNow", "text": post["text"]}
+    if post["media"]:
+        arguments["assets"] = [{"video" if m["kind"] == "video" else "image": {"id": m["asset"]}}
+                               for m in post["media"]]
+    return {"action": "call Buffer's create_post with exactly these arguments",
+            "arguments": arguments}

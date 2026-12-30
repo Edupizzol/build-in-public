@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """List recent work in projects marked public.
 
-  collect.py [days]     defaults to 7
+  collect.py [days]                  defaults to 7
+  collect.py --project NAME [days]   one project, with its folder and how much
+                                     of it is the user's; defaults to 365
 
 Reads only projects with visibility = "public" in projects.toml, and only the
 user's own commits. Lines that mention a private name are left out.
 Exit codes: 0 listed something, 3 no public project, 2 config problem.
 """
+import argparse
 import os
 import subprocess
 import sys
@@ -50,8 +53,7 @@ def skip_reason(folder, private):
     return None
 
 
-def activity(folder, days):
-    since = f"--since={days} days ago"
+def own_authors(folder):
     authors = []
     for field in ("user.email", "user.name"):
         try:
@@ -62,6 +64,18 @@ def activity(folder, days):
             authors.append(f"--author={value}")
     if not authors:
         raise RuntimeError("no git user is set, so your commits can't be told apart")
+    return authors
+
+
+def share(folder):
+    count = ("rev-list", "--all", "--no-merges", "--count", "--fixed-strings")
+    own, everyone = git(folder, *count, *own_authors(folder)), git(folder, *count)
+    return f"the user made {own.strip()} of {everyone.strip()} commits"
+
+
+def activity(folder, days):
+    since = f"--since={days} days ago"
+    authors = own_authors(folder)
     lines = git(folder, "log", "--all", "--no-merges", "--fixed-strings", since, *authors,
                 f"--max-count={MAX_COMMITS}", "--date=short", "--format=%ad %s").splitlines()
     found = [f"commit {line}" for line in lines]
@@ -81,8 +95,13 @@ def recent(day, days):
 
 
 def main(args):
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("days", nargs="?", type=int)
+    parser.add_argument("--project")
+    options = parser.parse_args(args)
+    days = options.days or (365 if options.project else 7)
     try:
-        days = int(args[0]) if args else 7
         projects = check_names.load(check_names.config_path()) or []
     except (OSError, ValueError) as error:
         print(f"could not read the project list: {error}", file=sys.stderr)
@@ -91,6 +110,15 @@ def main(args):
     if not public:
         print("no project is marked public, so ask the user for a topic")
         return 3
+    if options.project:
+        if check_names.status(projects, options.project) != "public":
+            print("that project isn't marked public, so don't open it")
+            return 3
+        wanted = check_names.key(options.project)
+        public = [p for p in public if wanted in map(check_names.key, check_names.names(p))]
+        if not public:
+            print("that project has no folder in the list, so ask the user for the facts")
+            return 3
     private = private_paths(projects)
     for project in public:
         folder = Path(project["path"]).expanduser().resolve()
@@ -103,6 +131,8 @@ def main(args):
         if reason:
             print(f"skipped: {reason}")
             continue
+        if options.project:
+            print(f"folder: {folder}\n{share(folder)}")
         shown = [line for line in lines if not check_names.check(projects, line)]
         print("\n".join(shown) or f"nothing in the last {days} days")
         if len(shown) < len(lines):

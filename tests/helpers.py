@@ -1,8 +1,12 @@
+import hashlib
+import json
 import os
+import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 SCRIPTS = Path(__file__).parents[1] / "skills/build-in-public/scripts"
@@ -27,6 +31,19 @@ class ScriptCase(unittest.TestCase):
     def script(self, name, *args, text="", cwd=None):
         return subprocess.run([sys.executable, SCRIPTS / name, *map(str, args)], input=text,
                               capture_output=True, text=True, env=self.env, cwd=cwd or self.root)
+
+    def image(self, name="screen.png", shade=200, shows=None):
+        """A small real PNG. "shows" is the page text saved beside a capture."""
+        def chunk(kind, data):
+            return (struct.pack(">I", len(data)) + kind + data
+                    + struct.pack(">I", zlib.crc32(kind + data)))
+        path = self.root / name
+        path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 60, 60, 8, 0, 0, 0, 0))
+                         + chunk(b"IDAT", zlib.compress((b"\0" + bytes([shade]) * 60) * 60)) + chunk(b"IEND", b""))
+        if shows is not None:
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            Path(f"{path}.json").write_text(json.dumps({"sha256": digest, "text": shows}))
+        return path
 
     def git(self, folder, *args):
         return subprocess.run(["git", "-C", str(folder), *args], check=True,
