@@ -18,32 +18,27 @@ You type:
 
 After a few questions, you get something like this. The project and the facts are invented:
 
-```text
-Os inimigos do meu jogo atravessavam paredes, mas só depois do segundo save. (English below)
-O mapa carregava antes das colisões, e por um instante não havia parede nenhuma. Troquei a ordem das duas linhas e o bug sumiu.
-
-English:
-
-The enemies in my game walked through walls, but only after the second save.
-The map loaded before the collisions, so for a moment there were no walls at all. I swapped two lines and the bug was gone.
-```
+> Os inimigos do meu jogo atravessavam paredes, mas só depois do segundo save. (English below)<br>
+> O mapa carregava antes das colisões, e por um instante não havia parede nenhuma. Troquei a ordem das duas linhas e o bug sumiu.
+>
+> English:
+>
+> The enemies in my game walked through walls, but only after the second save.<br>
+> The map loaded before the collisions, so for a moment there were no walls at all. I swapped two lines and the bug was gone.
 
 The skill matches the tone of your earlier posts, never uses emojis, and tells you when there isn't enough for a post.
 
 ## How it works
 
-```mermaid
-flowchart TD
-  A[Topic from you, or ideas from public projects] --> B[Compare with earlier posts]
-  B --> C[Read the project and ask what is missing]
-  C --> D[Draft, then capture real screenshots or a clip]
-  D --> E[Check for private names, keys and emojis]
-  E --> F{You see the exact text and images}
-  F -- change something --> D
-  F -- copy it --> G[You paste it into LinkedIn]
-  F -- yes --> H[A hook compares it with what you approved]
-  H --> I[Published through Buffer]
-```
+1. **Topic.** You give one, or it suggests ideas from your public projects.
+2. **History.** It compares the topic with your earlier posts.
+3. **Questions.** It reads the project and asks only what is missing.
+4. **Draft.** It writes the post and captures real screenshots or a clip.
+5. **Checks.** Scripts look for private names, keys and emojis.
+6. **Your review.** You see the exact text and images. Any change makes a new draft and goes back to step 5.
+7. **Publishing.** You paste it into LinkedIn, or say yes and it goes through Buffer.
+
+What it always follows:
 
 - **Every fact has a source.** It comes from you or from the project, because the post goes out under your name.
 - **A yes covers one exact post.** Changing the text, an image or the account cancels it. Before anything reaches Buffer, a [hook](skills/build-in-public/scripts/gate.py) blocks what you didn't approve and asks you again, even in auto mode.
