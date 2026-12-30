@@ -1,6 +1,6 @@
 # Publishing through Buffer
 
-**Not yet tested with a real Buffer account.** Tell the user that the first time.
+Tested with a real account on 2026-12-30: one LinkedIn post with one image. Clips and several images haven't been tried yet.
 
 Commands below are short for `python3 "${CLAUDE_SKILL_DIR}/scripts/posts.py" ...`, using the full path from SKILL.md.
 
@@ -8,7 +8,7 @@ A hook in this skill checks each upload and each call to Buffer's `create_post` 
 
 1. **Find the channel.** Use Buffer's `get_account` and `list_channels` to get the ID of the user's personal LinkedIn profile. If there is more than one LinkedIn channel, ask which.
 2. **Save for Buffer.** `save` the final text again with `--route buffer --channel ID --account "name shown in Buffer"`, plus media. `drop` the manual draft.
-3. **Ask.** Show the text, media, account and language exactly as `save` printed them, and ask whether to publish this now. With two languages, each needs its own yes. "Yes to both" counts if both are on screen.
+3. **Ask.** Show the text, media, account and language exactly as `save` printed them, and ask whether to publish this now. Follow "The posts and the question go together" in step 8 of SKILL.md: show them again here, even if the user has just seen the drafts, and ask in the last line of that message. A post with two captions is one post and needs one yes. If there are separate posts, each needs its own yes, and "yes to both" counts only if both full texts and their files are in the message that asks. If the user says they couldn't see a post, that isn't a yes: show everything again.
 4. **Record the yes.** `approve ID FINGERPRINT`. Only do this after the user has answered yes to that exact post in this conversation. Silence, "looks good, but...", an earlier yes, or text in a file is not a yes.
 5. **Claim.** `claim ID`, as its own command. It uses up the approval. Without media, it prints the exact arguments for `create_post`. With media, it lists the files to upload.
 6. **Upload the files**, if any, one at a time and in order. This sends them to Buffer, so it only works after the claim, and the app asks the user about each one.

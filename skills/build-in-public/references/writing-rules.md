@@ -63,7 +63,13 @@ Evite: "mergulhar em", "no cenário atual", "em um mundo cada vez mais", "jornad
 - Evite tradução literal do inglês ("no final do dia", "fazer sentido de").
 - Mantenha em inglês os termos que o time usa em inglês: deploy, bug, commit.
 
-Write each language from the facts. Don't translate a finished post, because the result reads as translated. The Portuguese version can open with a different detail if that sounds more natural.
+## Two languages in one post
+
+- Portuguese caption first, then the same caption in English. Same facts, same order, same opening.
+- Keep it simple, with ordinary words in both. Each caption must sound natural by itself, so adapt expressions instead of translating word by word.
+- End the first line with "(English below)", so readers abroad know to open the post. Separate the captions with a line that says only "English:".
+- Put links and hashtags once, after the English caption, with labels both readers understand, such as "Código / Code:".
+- The 3,000-character limit covers the whole post. Aim for up to about 1,300 characters per caption. If it doesn't fit, cut the same detail from both.
 
 ## Example
 

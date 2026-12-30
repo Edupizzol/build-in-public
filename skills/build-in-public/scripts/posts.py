@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep drafts, approvals and history on this computer. Never publishes.
 
-  posts.py save FILE --topic T --language en [--project P] [--account A]
+  posts.py save FILE --topic T --language pt+en [--project P] [--account A]
                 [--network linkedin] [--route manual] [--channel ID] [--media F]...
   posts.py show ID              print the exact post and its fingerprint
   posts.py approve ID PRINT     record the user's yes to exactly that post
@@ -177,7 +177,9 @@ def upload(post, args):
     item = post["media"][args.number - 1]
     path = Path(item["path"])
     with path.open("rb") as body:
+        # Buffer's host refuses Python's default client name (403, error 1010).
         request = urllib.request.Request(args.url, data=body, method="PUT", headers={
+            "User-Agent": "build-in-public/1.0",
             "Content-Length": str(path.stat().st_size), "Content-Type": "application/octet-stream"})
         try:
             with urllib.request.urlopen(request, timeout=300) as reply:
@@ -284,7 +286,7 @@ def main(argv):
     s = commands.add_parser("save")
     s.add_argument("file")
     s.add_argument("--topic", required=True)
-    s.add_argument("--language", required=True, choices=["en", "pt"])
+    s.add_argument("--language", required=True, choices=["pt+en", "pt", "en"])
     s.add_argument("--project", default="")
     s.add_argument("--account", default="my profile")
     s.add_argument("--network", default="linkedin")

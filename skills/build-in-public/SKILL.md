@@ -81,7 +81,7 @@ Don't open private or unlisted projects. If the user pointed to a file or folder
 
 Ask everything in one message, including anything from step 3, so the user answers once:
 
-- **Language**, unless they already said: both English and Portuguese (main option), only English, or only Portuguese.
+- **Language**, unless they already said: one post with the caption in Portuguese and then the same caption in English (main option), only Portuguese, or only English.
 - **Permission** to mention the project, if step 2 needs it.
 - **One to three questions about the story**, only for what you couldn't find: usually what was hard, which part was theirs and how it ended. The writing rules say what is enough for a post.
 - **Image or clip:** say what you plan to capture, so they can object or offer their own. Ask here if it needs something installed.
@@ -100,7 +100,7 @@ Match the tone, sentence length, openings and habits of those posts, and prefer 
 
  Every fact has to come from the user or from something they pointed you to, because the post goes out under a real person's name.
 
-For both languages, write each version from the facts instead of translating the first one. They carry the same facts and opinion, but the opening, sentence order, length and expressions can differ. Then compare them: neither may claim something the other contradicts.
+**Both languages means one post**, so people in Brazil and abroad can read the same one: the Portuguese caption first, then the same caption in English. Follow "Two languages in one post" in the writing rules. Make two separate posts only if the user asks for that.
 
 ## 7. Capture an image or clip
 
@@ -108,17 +108,21 @@ Follow `references/media.md` to take screenshots, or record a short clip, of the
 
 ## 8. Save and show
 
-Write each version to a temporary file outside any repo and save it. Each language is its own post:
+Write the post to a temporary file outside any repo and save it. Use `--language pt+en` for the post with both captions, or `pt` or `en` for a single language:
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/posts.py" save draft-en.txt --language en --topic "short topic" --project "Project name"
+python3 "${CLAUDE_SKILL_DIR}/scripts/posts.py" save draft.txt --language pt+en --topic "short topic" --project "Project name"
 ```
 
 Add `--media FILE` for each image or clip. Saving checks for private names and emojis, and checks the files too. If it refuses because of a name or an emoji, rewrite and save again. If it reports any other problem, tell the user. If it notes an earlier post you haven't discussed with them, do that before showing the draft. Say so if no names were checked. The check only finds listed names, so also look for details that would give a private project away.
 
-Show each version in its own plain-text code block, headed `English` or `Português`, exactly as saved. After them, show the images or clip and what each one shows. Add only what helps, such as a fact you weren't sure about.
+Show the whole post in one plain-text code block, exactly as saved. After it, show the images or clip and what each one shows. Add only what helps, such as a fact you weren't sure about.
 
-Ask what they would change. An edit to the text or the files is a new draft: `drop` the old one, save again, and show it again. If the facts changed, update the other language too.
+**The posts and the question go together.** Every time you ask the user to choose, change or approve a post, show it in that same message: the full text of each post they can choose, then its images or clip, then the question as the last line. This applies even if nothing changed since you last showed them. Never point back to an earlier message or show only a summary, a topic or an ID.
+
+Ask in the message itself. Don't put this question, or buttons that answer it, in a question tool or a next-step box, because those can appear without the posts beside them. If the app requires a closing recap, leave the question out of it.
+
+Ask what they would change. An edit to the text or the files is a new draft: `drop` the old one, save again, and show it again. Make every change in both captions, so they keep saying the same.
 
 ## 9. Publish
 

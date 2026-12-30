@@ -112,6 +112,16 @@ class Posts(ScriptCase):
         self.posts("drop", other)
         self.assertFalse((self.data / "media" / other).exists())
 
+    def test_both_languages_in_one_post(self):
+        text = "O lampião salvou. (English below)\n\nEnglish:\n\nThe lantern saved."
+        result = self.posts("save", "-", "--topic", "t", "--language", "pt+en", text=text)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Language: pt+en", result.stdout)
+        self.assertIn(text, result.stdout)
+        result = self.posts("save", "-", "--topic", "t", "--language", "pt+en",
+                            text="a" * 1500 + "\n\n" + "b" * 1500)
+        self.assertIn("over the limit of 3000", result.stderr)
+
     def test_no_emojis(self):
         for text in ("Done \U0001F680", "Shipped \u2705", "I \u2764\ufe0f it", "Flag \U0001F1E7\U0001F1F7",
                      "Step 1\ufe0f\u20e3", "Star \u2b50", "Watch \u25b6 now"):
@@ -179,6 +189,7 @@ class Posts(ScriptCase):
         sent = []
 
         def reply(request, timeout):
+            self.assertTrue(request.get_header("User-agent", "").startswith("build-in-public/"))
             sent.append((request.get_method(), request.full_url, request.data.read()))
             return io.BytesIO(json.dumps({"id": answer, "status": "ready"}).encode())
         with (mock.patch.dict(os.environ, self.env), mock.patch("urllib.request.urlopen", reply),

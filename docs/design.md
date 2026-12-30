@@ -7,13 +7,13 @@
 | Drafting in English and Portuguese, name check | Works, tried in real sessions |
 | Topic ideas from public projects | Works, tried with an invented project |
 | Drafts, approvals and history | Works |
-| Check against earlier posts | Works with invented posts. **Not tried** with a real LinkedIn export or a real Buffer import |
+| Check against earlier posts | Works with a real Buffer import. **Not tried** with a real LinkedIn export |
 | Reading a public project before asking | Works, tried with an invented project |
 | Screenshots and clips of web projects | Work, tried with an invented app |
-| Sending files to Buffer | Built from its docs. **Untested** with a real account |
+| Sending files to Buffer | Works with a real account, tried with one image |
 | Weekday task at 14:30 | Instructions work. The task itself is [set up by the user](daily-task.md) and hasn't been run |
-| Publishing gate | Works against a fake local Buffer |
-| Publishing through Buffer | **Untested**, needs an account and connection |
+| Publishing gate | Works, tried with a fake local Buffer and one real post |
+| Publishing through Buffer | Works, tried with one real post |
 | A second network | Structure only, no network chosen |
 
 ## Daily flow
@@ -28,16 +28,14 @@ scheduled task → collect (public projects only) → pick one topic → compare
 3. **Compare.** Look for earlier posts on it, as described below.
 4. **Read and ask.** Read the project's docs, central code and history, then ask one to three questions about what they can't say.
 5. **Draft, capture and check.** Apply the writing rules, take real screenshots or a clip, then check the final text and files.
-6. **Approve.** Show the full text, media, account and platform.
+6. **Approve.** Show the full text, media, account and platform in the same message as the question, never in a separate question box.
 7. **Publish and log.** Post it, save the link and topic locally, and confirm.
 
 The job runs daily, but the target is 3 to 5 good posts a week. The evidence supports 2 to 5, and generic daily posts risk being limited.
 
 ## Language
 
-Each post gets an English and a Portuguese version by default. The skill asks first, with both as the main option and a single language as the alternative. Each version is written from the facts, not translated.
-
-Each version is a separate post with its own approval.
+By default, one post carries both languages: the Portuguese caption, then the same caption in English, so readers in Brazil and abroad understand the same post. The skill asks first, with a single language as the alternative. Both captions share the 3,000-character limit and one approval.
 
 ## Earlier posts
 
@@ -138,7 +136,6 @@ The scripts check, preview and hand over a post, but never publish. For Buffer, 
 
 ## Still open
 
-1. **Two languages:** they are separate posts for now, each with its own approval. Publish both, or pick one each time?
-2. **AI disclosure:** LinkedIn recommends it when AI did much of the work and that isn't obvious. Add a note never, always, or when the draft was barely edited?
-3. **Teammates:** the skill asks before naming anyone. Is that right?
-4. **Second network:** which one?
+1. **AI disclosure:** LinkedIn recommends it when AI did much of the work and that isn't obvious. Add a note never, always, or when the draft was barely edited?
+2. **Teammates:** the skill asks before naming anyone. Is that right?
+3. **Second network:** which one?
