@@ -1,0 +1,16 @@
+# Copy to ~/.config/build-in-public/projects.toml and edit it there.
+# The real file must never be committed. Every name below is invented.
+#
+# A project that is missing from this file, or has no visibility, is private.
+
+[[project]]
+path = "~/code/example-weather-cli"
+visibility = "public"
+name = "Weather CLI"                 # the name posts may use
+link = "https://example.com/weather" # optional
+never_mention = ["the API provider"] # optional, details to leave out
+
+[[project]]
+path = "~/code/example-client-app"
+visibility = "private"
+aliases = ["Example Client"]         # other names to block in every draft

@@ -1,0 +1,26 @@
+# Real configuration, credentials and drafts live outside this repo, in
+# ~/.config/build-in-public/ and ~/.local/share/build-in-public/.
+# These rules catch copies that end up here by mistake.
+.env
+.env.*
+*.token
+*token*.json
+*secret*
+*credentials*
+config/*
+!config/*.example.*
+projects.toml
+projects.json
+drafts/
+state/
+published/
+*.local.*
+
+# Python and editors
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
