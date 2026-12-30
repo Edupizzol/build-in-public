@@ -1,6 +1,17 @@
 # Design proposal
 
-**Status: waiting for approval.** Nothing here is built except the skeleton skill and the writing rules.
+**Status: only the manual version is approved and built.** The user calls the skill, says what the post is about, and pastes the result into LinkedIn.
+
+| Part | State |
+|---|---|
+| Drafting from a topic the user gives | Built |
+| English and Portuguese versions | Built |
+| Private name check | Built |
+| Collecting activity and picking topics | Pending approval |
+| Schedule | Pending approval |
+| Buffer or any other publishing, with its approval gate | Pending approval |
+
+The rest of this document describes the full proposal.
 
 ## Daily flow
 
@@ -17,6 +28,12 @@ scheduled task → collect (public projects only) → pick one topic → ask 1�
 6. **Publish and log.** Post it, save the link and topic locally, and confirm.
 
 The job runs daily, but the target is 3 to 5 good posts a week. The evidence supports 2 to 5, and generic daily posts risk being limited.
+
+## Language
+
+Each post gets an English and a Portuguese version by default. The skill asks first, with both as the main option and a single language as the alternative. Each version is written from the facts, not translated.
+
+How two versions get published is still open: as two posts, or one post holding both.
 
 ## Schedule
 
@@ -78,16 +95,16 @@ The order would be `manual` (copy and paste), then `buffer`, then `linkedin_api`
 
 ## Build order
 
-1. Config, collector and name check, with tests that use invented projects
-2. Drafting with manual posting, for a week or two
+1. Drafting with manual posting, and the name check (done)
+2. Collector and topic choice
 3. Scheduled task
 4. Buffer publishing with the approval gate
 5. A second network
 
 ## Decisions needed
 
-1. **Language:** Portuguese, English, or chosen per post? Suggested: Portuguese by default, English when the audience is international. One language per post.
-2. **Public projects:** which ones may appear? The answer goes in the local config, not here.
+1. **Two languages:** publish as two posts or one? Language itself is decided: both by default, asking first.
+2. **Public projects:** which ones may appear? Until then the skill asks each time. The answer goes in the local config, not here.
 3. **Publishing:** is Buffer acceptable, knowing it holds access to the profile and sees the posts?
 4. **Rhythm:** a daily check with skips allowed, or a post every day regardless? Suggested: skips allowed.
 5. **AI disclosure:** LinkedIn recommends it when AI did much of the work and that isn't obvious. Add a note never, always, or when the draft was barely edited?

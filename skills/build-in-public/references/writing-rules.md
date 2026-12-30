@@ -63,7 +63,7 @@ Evite: "mergulhar em", "no cenário atual", "em um mundo cada vez mais", "jornad
 - Evite tradução literal do inglês ("no final do dia", "fazer sentido de").
 - Mantenha em inglês os termos que o time usa em inglês: deploy, bug, commit.
 
-Write each language from the facts. Don't translate a finished post, because the result reads as translated.
+Write each language from the facts. Don't translate a finished post, because the result reads as translated. The Portuguese version can open with a different detail if that sounds more natural.
 
 ## Example
 
