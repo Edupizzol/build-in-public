@@ -22,7 +22,10 @@ Then, in a new Claude Code session in any folder:
 |---|---|
 | `/build-in-public <topic>` | Drafts a post about that |
 | `/build-in-public ideas` | Suggests topics from recent commits in public projects |
+| `/build-in-public import my LinkedIn posts` | Explains how to get your old posts from LinkedIn, then imports the file |
 | `/build-in-public daily` | What the daily task runs: one topic, or none if nothing is worth posting |
+
+Before suggesting or drafting, it checks what was already posted, including outside the skill. If a topic was covered, it says so and offers a new angle or to skip it.
 
 It asks which languages to use, with both as the main option, and whether the project may be mentioned.
 
@@ -37,15 +40,16 @@ git config core.hooksPath .githooks
 ## How a post gets out
 
 1. Collect recent work from public projects, or take a topic from me.
-2. Draft it with the writing rules, asking for whatever is missing.
-3. Check it for private names and show the exact text.
-4. I paste it, or say yes and it goes through Buffer. A hook compares the call with the approved text and asks me again. Any edit needs a new yes.
+2. Compare it with earlier posts, and ask if the history is incomplete.
+3. Draft it with the writing rules, asking for whatever is missing.
+4. Check it for private names and show the exact text.
+5. I paste it, or say yes and it goes through Buffer. A hook compares the call with the approved text and asks me again. Any edit needs a new yes.
 
 ## Privacy
 
 - A project is private unless it is explicitly marked public.
 - Private projects are filtered out before drafting, and the finished draft is checked again.
-- The project list, tokens and drafts stay outside this repo. Only [an example with invented names](config/projects.example.toml) is committed.
+- The project list, drafts and imported posts stay outside this repo. Only [an example with invented names](config/projects.example.toml) is committed.
 
 ## Documents
 

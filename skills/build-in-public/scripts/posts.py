@@ -121,6 +121,17 @@ def save(args):
         print("note: no project list yet, so no names were checked")
     store(post)
     show(post)
+    warn_if_covered(post)
+
+
+def warn_if_covered(post):
+    import history  # it imports this file
+    if not post["project"]:
+        return
+    projects = check_names.load(check_names.config_path()) or []
+    for old in history.find(post["project"], history.earlier(), projects):
+        print(f"note: already posted about {post['project']} on {old['date'] or 'an unknown date'} "
+              f"{old['link']}".rstrip())
 
 
 def show(post):

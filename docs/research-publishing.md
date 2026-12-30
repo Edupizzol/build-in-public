@@ -65,8 +65,22 @@ LinkedIn's [User Agreement](https://www.linkedin.com/legal/user-agreement) and [
 6. Store the client secret locally. Never paste it in a chat or commit it.
 7. Log in again before each 60-day expiry.
 
+## Reading old posts
+
+Needed so the skill doesn't repeat a topic. Checked on 2026-12-30.
+
+| Option | Verdict |
+|---|---|
+| [LinkedIn's data export](https://www.linkedin.com/help/linkedin/answer/a1339364) | **Best.** Official, free and complete. Its "Shares" category has the date, link, text and visibility of each post. The user requests it by hand |
+| Pasting a post | Works for a few |
+| Buffer | Not enough. It lists older posts made outside Buffer for LinkedIn Pages, but [doesn't mention personal profiles](https://support.buffer.com/articles/understanding-sent-post-metrics-within-buffers-publish-dashboard-kppgBDLK6y). The free plan shows 30 days |
+| [Member Data Portability API](https://learn.microsoft.com/en-us/linkedin/dma/member-data-portability/member-data-portability-member/) | Only for members in the European Economic Area and Switzerland |
+| LinkedIn's posts API | Reading needs a permission that LinkedIn restricts |
+| Reading the site with a script or browser | Prohibited |
+
 ## Not verified
 
-- Whether the Buffer connector works inside a scheduled Claude task. Buffer documents [uploading files from the computer](https://developers.buffer.com/guides/integrations/claude) through Claude Code, but this wasn't tried.
+- The exact column names in LinkedIn's export. LinkedIn describes the contents, not the format.
+- Whether the Buffer connector works inside a scheduled Claude task. Buffer documents [uploading files from the computer](https://developers.buffer.com/guides/integrations/claude.html) through Claude Code, but this wasn't tried.
 - Whether the developer portal accepts a local redirect address for this kind of app. LinkedIn's local-app login is something its staff must enable.
 - Whether posting through a tool affects reach. No reliable data found.

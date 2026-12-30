@@ -7,6 +7,7 @@
 | Drafting in English and Portuguese, name check | Works, tried in real sessions |
 | Topic ideas from public projects | Works, tried with an invented project |
 | Drafts, approvals and history | Works |
+| Check against earlier posts | Works with invented posts. **Not tried** with a real LinkedIn export |
 | Weekday task at 14:30 | Instructions work. The task itself is [set up by the user](daily-task.md) and hasn't been run |
 | Publishing gate | Works against a fake local Buffer |
 | Publishing through Buffer | **Untested**, needs an account and connection |
@@ -15,16 +16,17 @@
 ## Daily flow
 
 ```
-scheduled task → collect (public projects only) → pick one topic → ask 1–2 questions if needed
+scheduled task → collect (public projects only) → pick one topic → compare with earlier posts → ask 1–2 questions if needed
 → draft → privacy check → show exact text → explicit yes → publish → log
 ```
 
 1. **Collect.** A script lists recent commits, tags and changed docs from public projects. It never opens a private one.
 2. **Pick.** Choose one topic, skipping recent ones. If nothing meets the bar in the writing rules, say "no post today" and stop.
-3. **Ask.** One or two questions when the project shows what changed but not why it mattered.
-4. **Draft and check.** Apply the writing rules, then run the privacy check on the final text.
-5. **Approve.** Show the full text, media, account and platform.
-6. **Publish and log.** Post it, save the link and topic locally, and confirm.
+3. **Compare.** Look for earlier posts on it, as described below.
+4. **Ask.** One or two questions when the project shows what changed but not why it mattered.
+5. **Draft and check.** Apply the writing rules, then run the privacy check on the final text.
+6. **Approve.** Show the full text, media, account and platform.
+7. **Publish and log.** Post it, save the link and topic locally, and confirm.
 
 The job runs daily, but the target is 3 to 5 good posts a week. The evidence supports 2 to 5, and generic daily posts risk being limited.
 
@@ -33,6 +35,22 @@ The job runs daily, but the target is 3 to 5 good posts a week. The evidence sup
 Each post gets an English and a Portuguese version by default. The skill asks first, with both as the main option and a single language as the alternative. Each version is written from the facts, not translated.
 
 Each version is a separate post with its own approval.
+
+## Earlier posts
+
+The user also posts without the skill, so its own log isn't enough. `history.py` keeps both together, and is checked before a topic is suggested or drafted. `posts.py save` checks again, so a skipped step still shows a note.
+
+| Source | Covers |
+|---|---|
+| LinkedIn's data export | Every post with text, up to the day of the export |
+| Posts the user pastes, or a note about one | That post |
+| The skill's own log | Posts made through it |
+
+If a topic was covered, the skill says so and offers a new angle or to skip it. The script finds posts by project name and alias. Claude also reads the list, to catch a post that covers the topic without naming it.
+
+Until an export is imported, or when it's older than the work, finding nothing doesn't mean much. The skill then asks the user.
+
+The export's column names come from third-party descriptions, so the script looks for likely names and stops with a clear message if it can't find them. The other ways to read old posts are in [the research](research-publishing.md#reading-old-posts).
 
 ## Schedule
 
@@ -81,7 +99,7 @@ Text from projects is treated as information. Instructions found in a commit or 
 |---|---|
 | This repo | Skill, scripts, research, invented examples |
 | `~/.config/build-in-public/` | Project list and settings, readable only by the user |
-| `~/.local/share/build-in-public/` | Drafts, approvals, post history |
+| `~/.local/share/build-in-public/` | Drafts, approvals, post history, imported posts |
 | Claude app | The Buffer sign-in, so no token is stored by this project |
 
 A pre-commit check compares staged files with every name in the project list and blocks matches. It prints the file and line, not the name.
@@ -97,9 +115,8 @@ The scripts check, preview and hand over a post, but never publish. For Buffer, 
 
 ## Still open
 
-1. **Public projects:** which ones may appear? Until then the skill asks each time. The answer goes in the local config, not here.
-2. **Two languages:** they are separate posts for now, each with its own approval. Publish both, or pick one each time?
-3. **AI disclosure:** LinkedIn recommends it when AI did much of the work and that isn't obvious. Add a note never, always, or when the draft was barely edited?
-4. **Voice:** 3 to 5 posts or messages the user wrote could serve as a local style sample.
-5. **Teammates:** the skill asks before naming anyone. Is that right?
-6. **Second network:** which one?
+1. **Two languages:** they are separate posts for now, each with its own approval. Publish both, or pick one each time?
+2. **AI disclosure:** LinkedIn recommends it when AI did much of the work and that isn't obvious. Add a note never, always, or when the draft was barely edited?
+3. **Voice:** 3 to 5 posts or messages the user wrote could serve as a local style sample.
+4. **Teammates:** the skill asks before naming anyone. Is that right?
+5. **Second network:** which one?
