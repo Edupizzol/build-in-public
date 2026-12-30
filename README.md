@@ -149,3 +149,7 @@ To understand the decisions, read:
 - [What makes a post work, and what looks AI-written](docs/research-posts.md)
 - [Ways to publish to LinkedIn, and its rules on automation](docs/research-publishing.md)
 - [Writing rules the skill follows](skills/build-in-public/references/writing-rules.md)
+
+## License
+
+[MIT](LICENSE)
