@@ -1,73 +1,151 @@
 # build-in-public
 
-A Claude skill that turns what I'm working on into LinkedIn posts, in English and Portuguese.
+A Claude Code skill that turns what you're working on into a LinkedIn post, and publishes it only after you say yes to that exact text.
 
-**Status: working, with manual posting.** I tell it what the post is about, or ask for ideas, and paste the result into LinkedIn. Publishing through [Buffer](https://buffer.com) is built but hasn't been tested with a real account.
+It reads your project, asks only what the files can't say, takes real screenshots, and writes one post with the caption in Portuguese and then in English.
 
-## Use it
+> **Em português:** uma skill do Claude Code que transforma o que você está construindo em um post para o LinkedIn. Ela lê o projeto, pergunta só o que falta, tira prints reais e escreve um post com a legenda em português e depois em inglês. Nada é publicado sem o seu "sim" para aquele texto exato.
 
-Link the skill into Claude's skills folder, from the root of this repo:
+[How it works](#how-it-works) · [Install](#install) · [Use it](#use-it) · [Privacy](#privacy) · [Status](#status) · [Development](#development)
 
-```bash
-ln -s "$PWD/skills/build-in-public" ~/.claude/skills/build-in-public
-```
+## What a post looks like
 
-Then, in a new Claude Code session in any folder:
+You type:
 
 ```
 /build-in-public I fixed the bug that made my game's enemies walk through walls
 ```
 
-| Call | What it does |
+After a few questions, you get something like this. The project and the facts are invented:
+
+```text
+Os inimigos do meu jogo atravessavam paredes, mas só depois do segundo save. (English below)
+O mapa carregava antes das colisões, e por um instante não havia parede nenhuma. Troquei a ordem das duas linhas e o bug sumiu.
+
+English:
+
+The enemies in my game walked through walls, but only after the second save.
+The map loaded before the collisions, so for a moment there were no walls at all. I swapped two lines and the bug was gone.
+```
+
+The skill matches the tone of your earlier posts, never uses emojis, and tells you when there isn't enough for a post.
+
+## How it works
+
+```mermaid
+flowchart TD
+  A[Topic from you, or ideas from public projects] --> B[Compare with earlier posts]
+  B --> C[Read the project and ask what is missing]
+  C --> D[Draft, then capture real screenshots or a clip]
+  D --> E[Check for private names, keys and emojis]
+  E --> F{You see the exact text and images}
+  F -- change something --> D
+  F -- copy it --> G[You paste it into LinkedIn]
+  F -- yes --> H[A hook compares it with what you approved]
+  H --> I[Published through Buffer]
+```
+
+- **Every fact has a source.** It comes from you or from the project, because the post goes out under your name.
+- **A yes covers one exact post.** Changing the text, an image or the account cancels it. Before anything reaches Buffer, a [hook](skills/build-in-public/scripts/gate.py) blocks what you didn't approve and asks you again, even in auto mode.
+- **No repeated topics.** It checks what you already posted, including posts made without the skill.
+- **No browser automation on LinkedIn.** LinkedIn prohibits it. You paste the post, or it goes through [Buffer](https://buffer.com).
+
+## Install
+
+You need [Claude Code](https://code.claude.com/docs), Git and Python 3.11 or later. There are no Python packages to install.
+
+```bash
+git clone https://github.com/Edupizzol/build-in-public.git
+```
+
+```bash
+cd build-in-public
+```
+
+Link the skill into Claude's skills folder. Keep this exact location, because the publishing hook looks for it there:
+
+```bash
+mkdir -p ~/.claude/skills && ln -s "$PWD/skills/build-in-public" ~/.claude/skills/build-in-public
+```
+
+Then create your project list and edit it. A project that isn't marked public there is treated as private:
+
+```bash
+mkdir -p ~/.config/build-in-public && cp -n config/projects.example.toml ~/.config/build-in-public/projects.toml && chmod 600 ~/.config/build-in-public/projects.toml
+```
+
+Optional extras:
+
+| For | You need |
+|---|---|
+| Screenshots of web projects | Chromium or Chrome, and Node 22 or later |
+| Clips | The same, plus ffmpeg |
+| Finding private text inside images | tesseract |
+| Publishing without copy and paste | A Buffer account with LinkedIn, connected to Claude |
+
+If it can't take a screenshot, it asks you for an image.
+
+## Use it
+
+In a new Claude Code session, in any folder:
+
+| Command | What it does |
 |---|---|
 | `/build-in-public <topic>` | Drafts a post about that |
-| `/build-in-public ideas` | Suggests topics from recent commits in public projects |
-| `/build-in-public import my LinkedIn posts` | Explains how to get your old posts from LinkedIn, then imports the file |
-| `/build-in-public daily` | What the daily task runs: one topic, or none if nothing is worth posting |
+| `/build-in-public ideas` | Suggests up to three topics from recent work in public projects |
+| `/build-in-public import my LinkedIn posts` | Explains how to export your old posts, then imports the file |
+| `/build-in-public daily` | Looks for one topic worth posting, or says there is none today |
 
-Before suggesting or drafting, it checks what was already posted, including outside the skill. Old posts come from LinkedIn's data export or, if it's connected, Buffer. They also show the skill how I write. If a topic was covered, it says so and offers a new angle or to skip it.
+`daily` is meant for a scheduled task. [Here is how to set it up](docs/daily-task.md).
 
-It asks which languages to use, with both as the main option, and whether the project may be mentioned.
+Both languages in one post is the default. You can choose only Portuguese or only English when it asks.
 
-To list which projects may appear, copy [the example](config/projects.example.toml) to `~/.config/build-in-public/projects.toml` and edit it there.
+## Privacy
 
-It needs Python 3.11 or later and Git. Screenshots also need Chromium or Chrome and Node 22 or later, clips need ffmpeg, and reading text inside pictures needs tesseract. Without them, it asks for an image instead. Run the tests with `python3 -m unittest discover tests`. If you work on this repo, turn on the check that keeps your project names out of commits:
+- **Private by default.** The skill doesn't open or mention a project you marked private, and asks before mentioning one that isn't listed.
+- **Checked twice.** Private names are filtered out before drafting, then looked for again in the finished text and images.
+- **Your data stays out of this repo.** The project list is in `~/.config/build-in-public/`. Drafts, approvals, imported posts and images are in `~/.local/share/build-in-public/`.
+- **Nothing goes to Buffer before your yes,** and this project stores no Buffer token.
+
+The checks only find names they know, and can miss text inside an image. Your final look still matters.
+
+## Status
+
+| Part | State |
+|---|---|
+| Drafting, screenshots and approval | Working |
+| Publishing a post with one image through Buffer | Working, tested with a real post |
+| Reading earlier posts from Buffer | Working |
+| Clips and several images through Buffer | Not tested with a real account |
+| Importing LinkedIn's data export | Built, not tested with a real export |
+| Daily task | Instructions ready, not run on a schedule yet |
+| Other networks | Only LinkedIn for now. [How to add one](skills/build-in-public/references/adding-a-network.md) |
+
+## Development
+
+| Path | What it holds |
+|---|---|
+| [`skills/build-in-public/SKILL.md`](skills/build-in-public/SKILL.md) | The steps Claude follows |
+| [`skills/build-in-public/references/`](skills/build-in-public/references/) | Writing rules, publishing and other details, read when needed |
+| [`skills/build-in-public/scripts/`](skills/build-in-public/scripts/) | Checks, history, capture, approvals and the hook |
+| [`tests/`](tests/) | Tests, with invented projects |
+| [`docs/`](docs/) | Design and research |
+
+Run the tests:
+
+```bash
+python3 -m unittest discover tests
+```
+
+If you commit to this repo, turn on the check that keeps your project names out of it:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-## How a post gets out
+To understand the decisions, read:
 
-1. Collect recent work from public projects, or take a topic from me.
-2. Compare it with earlier posts, and ask if the history is incomplete.
-3. Read the project, then ask only what the files can't say.
-4. Draft it with the writing rules. No emojis: a script refuses them.
-5. Run the project and take real screenshots, or a short clip, with sample data.
-6. Check the text and the pictures for private names, keys and personal details, then show me everything.
-7. I paste it, or say yes and it goes through Buffer. A hook compares the text and files with what I approved, and asks me again. Any change needs a new yes.
-
-## Privacy
-
-- A project is private unless it is explicitly marked public.
-- Private projects are filtered out before drafting, and the finished draft is checked again.
-- The project list, drafts and imported posts stay outside this repo. Only [an example with invented names](config/projects.example.toml) is committed.
-
-## Documents
-
+- [Design](docs/design.md): approval, privacy and what was rejected
 - [What makes a post work, and what looks AI-written](docs/research-posts.md)
-- [Ways to publish to LinkedIn, and the rules on automation](docs/research-publishing.md)
-- [Design](docs/design.md)
-- [Setting up the daily task](docs/daily-task.md)
+- [Ways to publish to LinkedIn, and its rules on automation](docs/research-publishing.md)
 - [Writing rules the skill follows](skills/build-in-public/references/writing-rules.md)
-
-## Layout
-
-| Path | What it holds |
-|---|---|
-| `skills/build-in-public/` | The skill |
-| `config/` | Example configuration |
-| `tests/` | Tests, with invented projects |
-| `docs/` | Research and design |
-
-LinkedIn comes first. Other networks can be added through a small platform layer.
