@@ -73,7 +73,7 @@ Needed so the skill doesn't repeat a topic. Checked on 2026-12-30.
 |---|---|
 | [LinkedIn's data export](https://www.linkedin.com/help/linkedin/answer/a1339364) | **Best.** Official, free and complete. Its "Shares" category has the date, link, text and visibility of each post. The user requests it by hand |
 | Pasting a post | Works for a few |
-| Buffer | Not enough. It lists older posts made outside Buffer for LinkedIn Pages, but [doesn't mention personal profiles](https://support.buffer.com/articles/understanding-sent-post-metrics-within-buffers-publish-dashboard-kppgBDLK6y). The free plan shows 30 days |
+| Buffer | **Good addition.** Its connector returned posts made directly on LinkedIn from a personal profile, some over three months old, with text and dates. The [help page](https://support.buffer.com/articles/understanding-sent-post-metrics-within-buffers-publish-dashboard-kppgBDLK6y) mentions this only for LinkedIn Pages, says 50 posts are read when a channel is connected, and gives 30 days of history on the free plan. So the list may be incomplete |
 | [Member Data Portability API](https://learn.microsoft.com/en-us/linkedin/dma/member-data-portability/member-data-portability-member/) | Only for members in the European Economic Area and Switzerland |
 | LinkedIn's posts API | Reading needs a permission that LinkedIn restricts |
 | Reading the site with a script or browser | Prohibited |

@@ -1,10 +1,25 @@
 # Bringing in old posts
 
-The user does the LinkedIn part. Don't open LinkedIn for them, and don't read posts through a browser: LinkedIn prohibits automated reading.
+Don't open LinkedIn for them, and don't read posts through a browser: LinkedIn prohibits automated reading.
+
+## From Buffer
+
+Buffer also lists posts the user made directly on LinkedIn. Use only `get_account`, `list_channels` and `list_posts` here. Never create, edit or delete anything.
+
+1. Get the organization with `get_account` and the user's personal LinkedIn channel with `list_channels`.
+2. Call `list_posts` with that channel in `channelIds`, `status: ["sent"]` and `first: 100`. If there is another page, call it again with `after`, until there are none.
+3. Save each result, unchanged, to its own temporary file outside any repo. If the app already saved a long result to a file, use that file. If you have to write it yourself, keep each post's `status`, `via`, `text`, `sentAt`, `dueAt`, `channelService` and `externalLink` exactly as they came, as a JSON list.
+4. Import the files, then delete the ones you wrote:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/history.py" import-buffer page1.json page2.json
+```
+
+Posts already known from the LinkedIn export aren't repeated. Buffer may not have every post, and new ones can take a day to appear, so this doesn't replace the export.
 
 ## All of them, from LinkedIn's data export
 
-Tell the user, on a computer (it isn't available on mobile):
+The user does this part. Tell the user, on a computer (it isn't available on mobile):
 
 1. On LinkedIn, click **Me** > **Settings & Privacy** > **Data Privacy**.
 2. Under **How LinkedIn uses your data**, click **Download your data**.
@@ -18,7 +33,7 @@ Then run:
 python3 "${CLAUDE_SKILL_DIR}/scripts/history.py" import ~/Downloads/THE_FILE.zip
 ```
 
-Here `${CLAUDE_SKILL_DIR}` is the folder that holds SKILL.md. The script opens only the Shares file. Don't open the rest of the archive, which holds messages and contacts. If the script can't recognize the columns, show the user the header names it prints.
+In this file, `${CLAUDE_SKILL_DIR}` is the folder that holds SKILL.md. The script opens only the Shares file. Don't open the rest of the archive, which holds messages and contacts. If the script can't recognize the columns, show the user the header names it prints.
 
 Importing again later adds the new posts without repeating old ones. Suggest it when the export is older than work they want to post about. Tell them they can delete the archive afterwards, but don't delete it yourself.
 

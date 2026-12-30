@@ -25,7 +25,7 @@ Then, in a new Claude Code session in any folder:
 | `/build-in-public import my LinkedIn posts` | Explains how to get your old posts from LinkedIn, then imports the file |
 | `/build-in-public daily` | What the daily task runs: one topic, or none if nothing is worth posting |
 
-Before suggesting or drafting, it checks what was already posted, including outside the skill. If a topic was covered, it says so and offers a new angle or to skip it.
+Before suggesting or drafting, it checks what was already posted, including outside the skill. Old posts come from LinkedIn's data export or, if it's connected, Buffer. They also show the skill how I write. If a topic was covered, it says so and offers a new angle or to skip it.
 
 It asks which languages to use, with both as the main option, and whether the project may be mentioned.
 

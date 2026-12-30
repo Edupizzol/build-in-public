@@ -7,6 +7,9 @@
 # here that isn't listed below gets a warning.
 project_roots = ["~/code"]
 
+# Optional: set to false if drafts shouldn't imitate the style of your old posts.
+voice_sample = true
+
 [[project]]
 path = "~/code/example-weather-cli"
 visibility = "public"

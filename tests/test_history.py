@@ -2,6 +2,7 @@
 described by third parties, because no real export was available."""
 import csv
 import io
+import json
 import stat
 import unittest
 import zipfile
@@ -128,6 +129,70 @@ class History(ScriptCase):
         save = ("save", "-", "--topic", "t", "--language", "en", "--project")
         self.assertIn("already posted", self.script("posts.py", *save, "Glow Jam", text="New").stdout)
         self.assertNotIn("already posted", self.script("posts.py", *save, "Tin Robot", text="N").stdout)
+
+    def page(self, *items, name="page.json", wrap=False):
+        content = {"posts": list(items), "pageInfo": {"hasNextPage": False}}
+        if wrap:
+            content = [{"type": "text", "text": json.dumps(content)}]
+        path = self.root / name
+        path.write_text(json.dumps(content))
+        return path
+
+    def sent(self, text, **more):
+        return {"id": "0" * 24, "status": "sent", "via": "network", "text": text,
+                "channelService": "linkedin", "sentAt": "2026-03-01T12:00:00Z",
+                "createdAt": "2026-12-30T00:00:00Z", **more}
+
+    def test_buffer_pages_and_repeats(self):
+        pages = [self.page(self.sent(OLD), name="1.json"),
+                 self.page(self.sent("The robot walks"), name="2.json", wrap=True)]
+        self.assertIn("2 of them new", self.history("import-buffer", *pages))
+        self.assertIn("0 of them new", self.history("import-buffer", *pages))
+        found = self.history("find", "Paper Lantern")
+        self.assertIn("1 earlier post", found)
+        self.assertIn("- 2026-03-01 (Buffer, posted elsewhere)", found)
+        self.assertIn("ask the user", found)
+
+    def test_buffer_ignores_unsent_and_other_networks(self):
+        out = self.history("import-buffer", self.page(
+            self.sent("a draft", status="draft"), self.sent("later", status="scheduled"),
+            self.sent("elsewhere", channelService="mastodon"), self.sent("")))
+        self.assertIn("read 0 posts", out)
+
+    def test_buffer_empty_and_unrecognized(self):
+        self.assertIn("read 0 posts", self.history("import-buffer", self.page()))
+        bad = self.root / "bad.json"
+        bad.write_text('{"error": "signed out"}')
+        self.assertIn("no posts recognized", self.history("import-buffer", bad, code=1))
+
+    def test_same_post_in_buffer_and_export(self):
+        long = "Paper Lantern " + "burned down while we were still walking home. " * 6
+        pages = self.page(self.sent(long + "https://example.com/a", externalLink=LINK + "77"),
+                          self.sent(long[:200] + "and then a different ending"))
+        file = self.export(shares(row(long + "https://lnkd.in/x #gamedev")))
+        for order in (("import-buffer", pages), ("import", file)), (("import", file), ("import-buffer", pages)):
+            for path in self.data.glob("history/*"):
+                path.unlink()
+            for step in order:
+                self.history(*step)
+            found = self.history("find", "Paper Lantern")
+            self.assertIn("2 earlier posts", found)
+            self.assertIn("#gamedev", found)
+
+    def test_voice_uses_only_what_the_user_wrote(self):
+        mine, drafted = "I like slow games. " * 15, "This one came from the skill. " * 10
+        self.history("import-buffer", self.page(
+            self.sent(mine), self.sent(drafted), self.sent("Too short"),
+            self.sent("Scheduled in Buffer. " * 15, via="buffer")))
+        self.history("add", "-", text="A note about an old post. " * 10)
+        saved = self.script("posts.py", "save", "-", "--topic", "t", "--language", "en", text=drafted)
+        self.script("posts.py", "done", saved.stdout.split()[1])
+        out = self.history("voice")
+        self.assertIn("I like slow games", out)
+        for other in ("from the skill", "Too short", "Scheduled", "A note"):
+            self.assertNotIn(other, out)
+        self.config.write_text("voice_sample = false\n" + self.config.read_text())
+        self.assertNotIn("slow games", self.history("voice"))
 
     def test_stored_privately_and_apart_from_drafts(self):
         self.history("add", "-", text=OLD)

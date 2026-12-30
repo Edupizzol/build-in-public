@@ -7,7 +7,7 @@
 | Drafting in English and Portuguese, name check | Works, tried in real sessions |
 | Topic ideas from public projects | Works, tried with an invented project |
 | Drafts, approvals and history | Works |
-| Check against earlier posts | Works with invented posts. **Not tried** with a real LinkedIn export |
+| Check against earlier posts | Works with invented posts. **Not tried** with a real LinkedIn export or a real Buffer import |
 | Weekday task at 14:30 | Instructions work. The task itself is [set up by the user](daily-task.md) and hasn't been run |
 | Publishing gate | Works against a fake local Buffer |
 | Publishing through Buffer | **Untested**, needs an account and connection |
@@ -43,14 +43,21 @@ The user also posts without the skill, so its own log isn't enough. `history.py`
 | Source | Covers |
 |---|---|
 | LinkedIn's data export | Every post with text, up to the day of the export |
+| Buffer, if connected | Posts it lists for the user's profile, including ones made directly on LinkedIn. It may not have all of them |
 | Posts the user pastes, or a note about one | That post |
 | The skill's own log | Posts made through it |
 
 If a topic was covered, the skill says so and offers a new angle or to skip it. The script finds posts by project name and alias. Claude also reads the list, to catch a post that covers the topic without naming it.
 
-Until an export is imported, or when it's older than the work, finding nothing doesn't mean much. The skill then asks the user.
+The same post can come from two sources, so posts are matched by link and then by text.
+
+Until an export is imported, or when it's older than the work and Buffer hasn't been read since, finding nothing doesn't mean much. The skill then asks the user.
 
 The export's column names come from third-party descriptions, so the script looks for likely names and stops with a clear message if it can't find them. The other ways to read old posts are in [the research](research-publishing.md#reading-old-posts).
+
+### Voice
+
+`history.py voice` prints up to five recent posts the user wrote without the skill, and the draft follows their style. Posts drafted by the skill are left out, so it doesn't imitate itself. `voice_sample = false` in the project list turns this off.
 
 ## Schedule
 
@@ -117,6 +124,5 @@ The scripts check, preview and hand over a post, but never publish. For Buffer, 
 
 1. **Two languages:** they are separate posts for now, each with its own approval. Publish both, or pick one each time?
 2. **AI disclosure:** LinkedIn recommends it when AI did much of the work and that isn't obvious. Add a note never, always, or when the draft was barely edited?
-3. **Voice:** 3 to 5 posts or messages the user wrote could serve as a local style sample.
-4. **Teammates:** the skill asks before naming anyone. Is that right?
-5. **Second network:** which one?
+3. **Teammates:** the skill asks before naming anyone. Is that right?
+4. **Second network:** which one?

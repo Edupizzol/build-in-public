@@ -3,15 +3,19 @@
 
   history.py import PATH        LinkedIn's data export: the .zip, its folder,
                                 or the Shares CSV inside it
+  history.py import-buffer FILE...
+                                saved results of Buffer's list_posts tool, one
+                                file per page
   history.py add FILE [--date YYYY-MM-DD] [--link URL]
                                 one old post the user pasted, or a note about
                                 what it covered; "-" reads stdin
   history.py find [TERM]...     earlier posts about these projects or words;
                                 with no term, about every public project
   history.py list               every earlier post, newest first
+  history.py voice              recent posts the user wrote without this skill
 
 A term that names a listed project also finds its aliases. This never contacts
-LinkedIn. Data is stored next to the drafts, in history/posts.json.
+LinkedIn or Buffer. Data is stored next to the drafts, in history/posts.json.
 """
 import argparse
 import csv
@@ -21,6 +25,7 @@ import json
 import os
 import re
 import sys
+import tomllib
 import zipfile
 from datetime import date
 from pathlib import Path
@@ -30,6 +35,9 @@ import posts
 
 SHARES = re.compile(r"shares.*\.csv", re.IGNORECASE)
 SHOWN = 600
+BY_HAND = "added by hand"
+ELSEWHERE = "Buffer, posted elsewhere"
+VOICE_POSTS, VOICE_LETTERS = 5, 200
 
 
 class Problem(Exception):
@@ -44,7 +52,7 @@ def load():
     try:
         return json.loads(history_file().read_text())
     except FileNotFoundError:
-        return {"exported": "", "posts": []}
+        return {"posts": []}
 
 
 def store(data):
@@ -112,13 +120,25 @@ def read_shares(raw):
     return kept, empty
 
 
+def same_post(a, b):
+    """Compare by link, then by text. Sources can shorten links or cut the end."""
+    if a["link"] and a["link"] == b["link"]:
+        return True
+    one, two = sorted((check_names.key(re.sub(r"https?://\S+|lnkd\.in/\S+", "", p["text"]))
+                       for p in (a, b)), key=len)
+    return one == two if len(one) < 120 else two.startswith(one)
+
+
 def merge(old, new):
-    """Add posts, replacing the ones already known by link or by text."""
+    """Add posts. A known one is joined with its new copy, keeping the best text."""
     result = list(old)
     for post in new:
-        same = [p for p in result if (post["link"] and p["link"] == post["link"])
-                or check_names.key(p["text"]) == check_names.key(post["text"])]
-        result = [p for p in result if p not in same] + [post]
+        copies = [post, *(p for p in result if same_post(p, post))]
+        best = max(copies, key=lambda p: (p["source"] != BY_HAND, len(p["text"])))
+        joined = {}
+        for copy in [*copies, best]:
+            joined.update({k: v for k, v in copy.items() if v or k not in joined})
+        result = [p for p in result if not any(p is c for c in copies)] + [joined]
     return result
 
 
@@ -131,11 +151,48 @@ def import_export(path):
         newest = max(newest, day.isoformat())
     before = len(data["posts"])
     data["posts"] = merge(data["posts"], new)
-    data["exported"] = max(data["exported"], newest)
+    data["exported"] = max(data.get("exported", ""), newest)
     store(data)
     print(f"read {len(new)} posts, {len(data['posts']) - before} of them new")
     if empty:
         print(f"{empty} had no text, such as plain reposts, and were left out")
+
+
+def buffer_posts(value):
+    """Find the posts in a list_posts result, however it is wrapped."""
+    if isinstance(value, list):
+        return [p for v in value for p in buffer_posts(v)]
+    if not isinstance(value, dict):
+        return []
+    if value.get("type") == "text" and "status" not in value:  # a saved tool result
+        return buffer_posts(json.loads(value["text"]))
+    if "status" in value and "text" in value:
+        return [value]
+    return [p for v in value.values() for p in buffer_posts(v)]
+
+
+def import_buffer(paths):
+    found = [p for path in paths for p in buffer_posts(json.loads(Path(path).read_text()))]
+    pages = [Path(p).read_text() for p in paths]
+    if not found and not all(re.search(r'\[\s*\]', page) for page in pages):
+        raise Problem("no posts recognized; save the result of list_posts as it came")
+    new = []
+    for p in found:
+        channel = p.get("channel") if isinstance(p.get("channel"), dict) else {}
+        service = p.get("channelService") or channel.get("service") or "linkedin"
+        if p["status"] != "sent" or service != "linkedin" or not (p["text"] or "").strip():
+            continue
+        # createdAt can be the day Buffer imported the post, so it isn't used.
+        new.append({"date": p.get("sentAt") or p.get("dueAt") or "",
+                    "text": p["text"].replace("\r\n", "\n").strip(),
+                    "link": clean_link(p.get("externalLink") or ""),
+                    "source": ELSEWHERE if p.get("via") == "network" else "Buffer"})
+    data = load()
+    before = len(data["posts"])
+    data["posts"] = merge(data["posts"], new)
+    data["buffer"] = date.today().isoformat()
+    store(data)
+    print(f"read {len(new)} posts sent to LinkedIn, {len(data['posts']) - before} of them new")
 
 
 def add(args):
@@ -146,7 +203,7 @@ def add(args):
         date.fromisoformat(args.date)
     data = load()
     data["posts"] = merge(data["posts"], [{"date": args.date, "text": text,
-                                           "link": clean_link(args.link), "source": "added by hand"}])
+                                           "link": clean_link(args.link), "source": BY_HAND}])
     store(data)
     print("added")
 
@@ -171,16 +228,33 @@ def find(term, known, projects):
 
 def coverage():
     data = load()
-    if not data["exported"]:
-        return ("LinkedIn export: not imported. Posts made outside this skill may be "
-                "missing, so ask the user.")
-    return (f"LinkedIn export: from {data['exported']}. Posts made elsewhere after that "
-            "are missing.")
+    exported, buffer = data.get("exported"), data.get("buffer")
+    lines = [f"LinkedIn export: {'from ' + exported if exported else 'not imported'}.",
+             f"Buffer: {'last read ' + buffer if buffer else 'not read'}."]
+    if not exported:
+        lines.append("Older posts may be missing, so ask the user if nothing was found.")
+    elif not buffer or buffer < exported:
+        lines.append("Posts made elsewhere after the export are missing.")
+    return "\n".join(lines)
+
+
+def voice():
+    path = check_names.config_path()
+    if path.exists() and tomllib.loads(path.read_text()).get("voice_sample") is False:
+        print("the user doesn't want old posts used as a voice sample")
+        return
+    # Posts with "about" came from this skill, so they aren't the user's own voice.
+    own = [p for p in earlier() if p["source"] in ("export", ELSEWHERE) and "about" not in p
+           and len(p["text"]) >= VOICE_LETTERS][:VOICE_POSTS]
+    for post in own:
+        show(post, 3000)
+    if not own:
+        print("no posts by the user yet")
 
 
 def show(post, limit=SHOWN):
     text = post["text"]
-    print(f"- {post['date'] or 'no date'} ({post['source']}) {post['link']}".rstrip())
+    print(f"- {post['date'][:10] or 'no date'} ({post['source']}) {post['link']}".rstrip())
     for line in (text if len(text) <= limit else text[:limit] + " [...]").splitlines():
         print(f"    {line}")
 
@@ -207,6 +281,8 @@ def main(argv):
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("import").add_argument("path")
+    commands.add_parser("import-buffer").add_argument("paths", nargs="+")
+    commands.add_parser("voice")
     a = commands.add_parser("add")
     a.add_argument("file")
     a.add_argument("--date", default="")
@@ -219,6 +295,10 @@ def main(argv):
             fcntl.flock(lock, fcntl.LOCK_EX)
             if args.command == "import":
                 import_export(Path(args.path).expanduser())
+            elif args.command == "import-buffer":
+                import_buffer(args.paths)
+            elif args.command == "voice":
+                voice()
             elif args.command == "add":
                 add(args)
             elif args.command == "find":
