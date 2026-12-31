@@ -52,7 +52,7 @@ If a topic was covered, the skill says so and offers a new angle or to skip it. 
 
 The same post can come from two sources, so posts are matched by link and then by text.
 
-Until an export is imported, or when it's older than the work and Buffer hasn't been read since, finding nothing doesn't mean much. The skill then asks the user.
+The skill does this check itself. If Buffer was read that day, or the export is newer than the work, finding nothing means the topic counts as not posted: the skill goes on, and says in one line what it checked and that Buffer may miss posts. It asks the user only when neither source covers the time since the work, or when an old post might be about the topic but it isn't clear.
 
 The export's column names come from third-party descriptions, so the script looks for likely names and stops with a clear message if it can't find them. The other ways to read old posts are in [the research](research-publishing.md#reading-old-posts).
 

@@ -15,7 +15,7 @@ Buffer also lists posts the user made directly on LinkedIn. Use only `get_accoun
 python3 "${CLAUDE_SKILL_DIR}/scripts/history.py" import-buffer page1.json page2.json
 ```
 
-Posts already known from the LinkedIn export aren't repeated. Buffer may not have every post, and new ones can take a day to appear, so this doesn't replace the export.
+Posts already known from the LinkedIn export aren't repeated. Buffer may not have every post, and new ones can take a day to appear, so only the export makes the check complete. Still, once Buffer was read today, finding nothing is enough to go on without asking, as step 3 of SKILL.md says.
 
 ## All of them, from LinkedIn's data export
 
@@ -35,7 +35,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/history.py" import ~/Downloads/THE_FILE.zip
 
 In this file, `${CLAUDE_SKILL_DIR}` is the folder that holds SKILL.md. The script opens only the Shares file. Don't open the rest of the archive, which holds messages and contacts. If the script can't recognize the columns, show the user the header names it prints.
 
-Importing again later adds the new posts without repeating old ones. Suggest it when the export is older than work they want to post about. Tell them they can delete the archive afterwards, but don't delete it yourself.
+Importing again later adds the new posts without repeating old ones. Suggest it only when step 3 of SKILL.md says to mention the export. Tell them they can delete the archive afterwards, but don't delete it yourself.
 
 Posts without text, such as plain reposts, are left out. Text inside images isn't read.
 

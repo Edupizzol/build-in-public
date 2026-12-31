@@ -151,7 +151,18 @@ class History(ScriptCase):
         found = self.history("find", "Paper Lantern")
         self.assertIn("1 earlier post", found)
         self.assertIn("- 2026-03-01 (Buffer, posted elsewhere)", found)
-        self.assertIn("ask the user", found)
+
+    def test_asks_only_when_nothing_could_be_checked(self):
+        self.history("import-buffer", self.page())
+        self.assertIn("ask the user", self.history("find", "Tin Robot"))
+        self.history("import-buffer", self.page(self.sent(OLD)))
+        for command in (("find", "Tin Robot"), ("list",)):
+            out = self.history(*command)
+            self.assertIn("without asking", out)
+            self.assertNotIn("ask the user", out)
+        path = self.data / "history/posts.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), "buffer": "2026-01-01"}))
+        self.assertIn("ask the user", self.history("find", "Tin Robot"))
 
     def test_buffer_ignores_unsent_and_other_networks(self):
         out = self.history("import-buffer", self.page(

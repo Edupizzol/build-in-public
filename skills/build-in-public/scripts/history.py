@@ -231,7 +231,10 @@ def coverage():
     exported, buffer = data.get("exported"), data.get("buffer")
     lines = [f"LinkedIn export: {'from ' + exported if exported else 'not imported'}.",
              f"Buffer: {'last read ' + buffer if buffer else 'not read'}."]
-    if not exported:
+    listed = any(p["source"].startswith("Buffer") for p in data["posts"])
+    if not exported and listed and buffer == date.today().isoformat():
+        lines.append("Buffer may miss some posts. If nothing was found, say so and go on without asking.")
+    elif not exported:
         lines.append("Older posts may be missing, so ask the user if nothing was found.")
     elif not buffer or buffer < exported:
         lines.append("Posts made elsewhere after the export are missing.")

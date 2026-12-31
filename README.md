@@ -31,7 +31,7 @@ The skill matches the tone of your earlier posts, never uses emojis, and tells y
 ## How it works
 
 1. **Topic.** You give one, or it suggests ideas from your public projects.
-2. **History.** It compares the topic with your earlier posts.
+2. **History.** It compares the topic with your earlier posts, and asks you only if it can't check.
 3. **Questions.** It reads the project and asks only what is missing.
 4. **Draft.** It writes the post and captures real screenshots or a clip.
 5. **Checks.** Scripts look for private names, keys and emojis.
